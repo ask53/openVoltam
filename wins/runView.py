@@ -85,112 +85,125 @@ class WindowRunView(QMainWindow):
         self.msg_box.addWidget(QWidget())
 
         # Stacked item 1: Pre-run (**DEFAULT**)
-        but_start_run = QPushButton('begin run')
-        but_start_run.clicked.connect(self.start_run)
-        self.msg_box.addWidget(but_start_run)
+        self.but_start_run = QPushButton('')
+        self.but_start_run.clicked.connect(self.start_run)
+        self.msg_box.addWidget(self.but_start_run)
         self.msg_box.setCurrentIndex(1)
 
         # Stacked item 2: Device not connected
-        lbl_disconnected = QLabel("No potentiostat detected. Please ensure that one is connected and try again.")
-        lbl_disconnected.setWordWrap(True)
-        but_disconnected = QPushButton('try again')
-        but_disconnected.clicked.connect(self.try_again)
+        self.lbl_disconnected = QLabel('')
+        self.lbl_disconnected.setWordWrap(True)
+        self.but_disconnected = QPushButton('')
+        self.but_disconnected.clicked.connect(self.try_again)
         v1 = QVBoxLayout()
-        v1.addWidget(lbl_disconnected)
-        v1.addWidget(but_disconnected)
+        v1.addWidget(self.lbl_disconnected)
+        v1.addWidget(self.but_disconnected)
         w = QWidget()
         w.setLayout(v1)
         w.setObjectName('error')
         self.msg_box.addWidget(w)
 
         # Stacked item 3: Error during run
-        lbl_error_in_run = QLabel("Error during run! Please check potentiostat connection and select an option:")
-        lbl_error_in_run.setWordWrap(True)
-        but_er_save = QPushButton('save data and go to next')
-        but_er_next = QPushButton('go to next rep WITHOUT saving')
-        but_er_try_agian = QPushButton('erase data and try again')
-        but_er_save.clicked.connect(self.next_run_with_save)
-        but_er_next.clicked.connect(self.next_run_save_nothing)
-        but_er_try_agian.clicked.connect(self.try_again)
+        self.lbl_error_in_run = QLabel('')
+        self.lbl_error_in_run.setWordWrap(True)
+        self.but_er_save = QPushButton('')
+        self.but_er_next = QPushButton('')
+        self.but_er_try_agian = QPushButton('')
+        self.but_er_save.clicked.connect(self.next_run_with_save)
+        self.but_er_next.clicked.connect(self.next_run_save_nothing)
+        self.but_er_try_agian.clicked.connect(self.try_again)
         v1 = QVBoxLayout()
-        v1.addWidget(lbl_error_in_run)
-        v1.addWidget(but_er_save)
-        v1.addWidget(but_er_next)
-        v1.addWidget(but_er_try_agian)
+        v1.addWidget(self.lbl_error_in_run)
+        v1.addWidget(self.but_er_save)
+        v1.addWidget(self.but_er_next)
+        v1.addWidget(self.but_er_try_agian)
         w = QWidget()
         w.setLayout(v1)
         w.setObjectName('error')
         self.msg_box.addWidget(w)
 
         # Stacked item 4: Error during save
-        lbl_error_in_save = QLabel("Yikes, we ran into an error saving the run!")
-        lbl_error_in_save.setWordWrap(True)
-        but_save_er_save = QPushButton('Try save again')
-        but_save_er_skip = QPushButton('go to next rep WITHOUT saving')
-        but_save_er_save.clicked.connect(self.next_run_with_save)
-        but_save_er_skip.clicked.connect(self.skip_save)
+        self.lbl_error_in_save = QLabel('')
+        self.lbl_error_in_save.setWordWrap(True)
+        self.but_save_er_save = QPushButton('')
+        self.but_save_er_skip = QPushButton('')
+        self.but_save_er_save.clicked.connect(self.next_run_with_save)
+        self.but_save_er_skip.clicked.connect(self.skip_save)
         v1 = QVBoxLayout()
-        v1.addWidget(lbl_error_in_save)
-        v1.addWidget(but_save_er_save)
-        v1.addWidget(but_save_er_skip)
+        v1.addWidget(self.lbl_error_in_save)
+        v1.addWidget(self.but_save_er_save)
+        v1.addWidget(self.but_save_er_skip)
         w = QWidget()
         w.setLayout(v1)
         w.setObjectName('error')
         self.msg_box.addWidget(w)
 
         # Stacked item 5: All done.
-        lbl_done = QLabel("Run complete!")
-        lbl_done.setWordWrap(True)
-        but_analyze = QPushButton("Analyze results")
-        but_analyze.clicked.connect(self.analyze)
-        but_done = QPushButton("Close")
-        but_done.clicked.connect(self.close)
-        
+        self.lbl_done = QLabel('')
+        self.lbl_done.setWordWrap(True)
+        self.but_analyze = QPushButton('')
+        self.but_analyze.clicked.connect(self.analyze)
+        self.but_done = QPushButton('')
+        self.but_done.clicked.connect(self.close)
         v1 = QVBoxLayout()
-        v1.addWidget(lbl_done)
-        v1.addWidget(but_analyze)
-        v1.addWidget(but_done)
+        v1.addWidget(self.lbl_done)
+        v1.addWidget(self.but_analyze)
+        v1.addWidget(self.but_done)
         w = QWidget()
         w.setLayout(v1)
         w.setObjectName('success')
         self.msg_box.addWidget(w)
 
         # Stacked item 6: Error with potentiostat configuration.
-        lbl_error = QLabel("Error with potentiostat configuration:")
-        lbl_error.setWordWrap(True)
-        self.lbl_error_msg = QLabel()
-        but_next = QPushButton("Continue")
-        but_done = QPushButton("Exit without saving")
-        but_next.clicked.connect(self.next_run_with_save)
-        but_done.clicked.connect(self.close)
+        self.lbl_error_dev_config = QLabel('')
+        self.lbl_error_dev_config.setWordWrap(True)
+        self.lbl_error_dev_config_msg = QLabel()
+        self.but_err_def_config_next = QPushButton("Continue")
+        self.but_err_def_config_done = QPushButton("Exit without saving")
+        self.but_err_def_config_next.clicked.connect(self.next_run_with_save)
+        self.but_err_def_config_done.clicked.connect(self.close)
         v1 = QVBoxLayout()
-        v1.addWidget(lbl_error)
-        v1.addWidget(self.lbl_error_msg)
-        v1.addWidget(but_next)
-        v1.addWidget(but_done)
+        v1.addWidget(self.lbl_error_dev_config)
+        v1.addWidget(self.lbl_error_dev_config_msg)
+        v1.addWidget(self.but_err_def_config_next)
+        v1.addWidget(self.but_err_def_config_done)
         w = QWidget()
         w.setLayout(v1)
         w.setObjectName('error')
         self.msg_box.addWidget(w)
 
         # Stacked item 7: Error with re/setting a relay.
-        lbl_error = QLabel("There was an error with the pins that connect to external devices.")
-        lbl_error.setWordWrap(True)
-        but_repeat = QPushButton("Try again")
-        but_no_relays = QPushButton("Disable external devices and try again")
-        but_continue = QPushButton("Save and go to next task")
-        but_repeat.clicked.connect(self.try_again)
-        but_no_relays.clicked.connect(self.toggle_relays_and_repeat)
-        but_continue.clicked.connect(self.next_run_with_save)
+        self.lbl_pins_error = QLabel('')
+        self.lbl_pins_error.setWordWrap(True)
+        self.but_pins_repeat = QPushButton('')
+        self.but_no_relays = QPushButton('')
+        self.but_pins_continue = QPushButton('')
+        self.but_pins_repeat.clicked.connect(self.try_again)
+        self.but_no_relays.clicked.connect(self.toggle_relays_and_repeat)
+        self.but_pins_continue.clicked.connect(self.next_run_with_save)
         v1 = QVBoxLayout()
-        v1.addWidget(lbl_error)
-        v1.addWidget(but_repeat)
-        v1.addWidget(but_no_relays)
-        v1.addWidget(but_continue)
+        v1.addWidget(self.lbl_pins_error)
+        v1.addWidget(self.but_pins_repeat)
+        v1.addWidget(self.but_no_relays)
+        v1.addWidget(self.but_pins_continue)
         w = QWidget()
         w.setLayout(v1)
         w.setObjectName('error')
         self.msg_box.addWidget(w)
+        
+        #########################################################################################
+        #
+        #       TRANSLATION HEREEEEEEEE
+        #
+        #
+        #
+        #
+        #
+        #
+        #
+        #
+        #
+        ##############################################################################################################################################################################################################################################################################################################
 
         # Run details scrolling text (in html or markdown format)
         self.run_details = QTextEdit()
@@ -453,7 +466,8 @@ class WindowRunView(QMainWindow):
             #
             #
             ##########################
-        try:    
+        try:  
+            lang = get_lang(self)
             self.process = None                         # these two lines must be in this order, because running_flag==False
             self.running_flag = False                   #   is a precondition for the interrupt to begin the save process
             while not self.data_storage_complete_flag:  # Wait here until data is saved, before removing reference to process
@@ -463,14 +477,9 @@ class WindowRunView(QMainWindow):
                 self.status.showMessage('Error!')
                 if self.error_run_msg == g.R_ERROR_NO_CONNECT:      # if the error was a failure to connect
                     self.msg_box.setCurrentIndex(2)
-                elif self.error_run_msg == g.R_ERROR_VMAX_TOO_HIGH: # if the error is that method is incompatible with device
-                    self.lbl_error_msg.setText("The method's voltage is too extreme for this device!")
+                elif self.error_run_msg == g.R_ERROR_VMAX_TOO_HIGH:             # if the error is that method is incompatible with device
+                    txt(self.lbl_error_dev_config_msg, l.RUN_ERR_6_VMAX, lang)  # Important safety check in case person selects incorrect device on run config
                     self.msg_box.setCurrentIndex(6)
-                    #########################################
-                    #
-                    #   SHOULD THIS ACTUALLY BE HERE? WE SHOULD BE DOING COMPATIBILITY CHECKING IN PREVIOUS WINDOW =0
-                    #
-                    ####################################
                 elif self.error_run_msg == g.R_ERROR_SET_RELAY:    # there was an error setting a relay
                     self.msg_box.setCurrentIndex(7)
                 else:                                               # assume error during the run, likely cable issue
@@ -865,23 +874,45 @@ class WindowRunView(QMainWindow):
         self.settings = self.parent.parent.settings
         
     def set_text(self, lang=None):
-
         self.get_settings()
         lang = get_lang(self)
-        print('setting text in '+lang+' for run viewer.')
         
-        # Set title to "[sample name] | Run viewer"
+        # Set window title to "[sample name] | Run viewer"
         d = self.parent.data
         run_id = self.tasks[0][0]
         run = get_run_from_file_data(d, run_id)
         s_name = get_sample_from_file_data(d, run[g.R_UID_SAMPLE])[g.SA_NAME]
         self.setWindowTitle(s_name + ' | ' + get_text(l.RUN_TTL, lang))
         
-        # Set voltamogram text in lang
+        # Set voltamogram (embed) text in lang
         self.voltamogram.set_text()
         
-        #Set realtime plotter text
+        # Set realtime plotter (embed) text
         self.graphs.set_text()
+        
+        # Finally, set text on this window object's widgets
+        txt(self.but_start_run, l.RUN_BGN_BTN, lang)
+        txt(self.lbl_disconnected, l.RUN_ERR_2, lang)
+        txt(self.but_disconnected, l.RUN_ERR_2_BTN, lang)
+        txt(self.lbl_error_in_run, l.RUN_ERR_3, lang)
+        txt(self.but_er_save, l.RUN_ERR_3_BTN1, lang)
+        txt(self.but_er_next, l.RUN_ERR_3_BTN2, lang)
+        txt(self.but_er_try_agian, l.RUN_ERR_3_BTN3, lang)
+        txt(self.lbl_error_in_save, l.RUN_ERR_4, lang)
+        txt(self.but_save_er_save, l.RUN_ERR_4_BTN1, lang)
+        txt(self.but_save_er_skip, l.RUN_ERR_4_BTN2, lang)
+        txt(self.lbl_done, l.RUN_DONE, lang)
+        txt(self.but_analyze, l.RUN_DONE_BTN1, lang)
+        txt(self.but_done, l.RUN_DONE_BTN2, lang)
+        txt(self.lbl_error_dev_config, l.RUN_ERR_6, lang)
+        txt(self.but_err_def_config_next, l.RUN_ERR_6_BTN1, lang)
+        txt(self.but_err_def_config_done, l.RUN_ERR_6_BTN2, lang)
+        txt(self.lbl_pins_error, l.RUN_ERR_7, lang)
+        txt(self.but_pins_repeat, l.RUN_ERR_7_BTN1, lang)
+        txt(self.but_no_relays, l.RUN_ERR_7_BTN2, lang)
+        txt(self.but_pins_continue, l.RUN_ERR_7_BTN3, lang)
+        
+        
         
         
     def update_win(self):

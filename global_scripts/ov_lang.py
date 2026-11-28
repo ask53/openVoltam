@@ -487,6 +487,52 @@ RCF_VLD_VMAX = {'eng': 'The max voltages in the method are too large for the sel
 RUN_TTL = {'eng': 'Run viewer',
            'esp': 'Medidor'}
 
+RUN_BGN_BTN = {'eng': 'Begin run',
+               'esp': 'Comenzar medición'}
+RUN_ERR_2 = {'eng': 'No potentiostat detected. Please ensure that one is connected and try again.',
+             'esp': 'No se detecta un potenciostato. Favor de asegurar que uno esté conectado e intentar de nuevo.'}
+RUN_ERR_2_BTN = {'eng': 'Try again',
+                 'esp': 'Intentar de nuevo'}             
+RUN_ERR_3 = {'eng': 'Error during run! Please check potentiostat connection and select an option:',
+             'esp': '¡La medición falló! Favor de revisar la conexción con el potenciostato y seleccinar una opción:'}
+RUN_ERR_3_BTN1 = {'eng': 'Save data and go to next',
+                  'esp': 'Guardar los datos y seguir a la próxima medición'}
+RUN_ERR_3_BTN2 = {'eng': 'Go to next rep WITHOUT saving',
+                  'esp': 'Seguir a la próxima medición SIN guardar'}
+RUN_ERR_3_BTN3 = {'eng': 'Erase data and try again',
+                  'esp': 'Borrar los datos e intentar de nuevo'}                 
+RUN_ERR_4 = {'eng': 'Yikes, we ran into an error saving the run.',
+             'esp': 'Hijoles, el proceso falló en guardar los datos.'}
+RUN_ERR_4_BTN1 = RUN_ERR_2_BTN
+RUN_ERR_4_BTN2 = {'eng': 'Go to next rep WITHOUT saving',
+                  'esp': 'Avanzar a la próxima medición SIN guardar'}
+RUN_DONE = {'eng': 'Run complete!',
+            'esp': '¡Medición completa!'}
+RUN_DONE_BTN1 = {'eng': 'Analyze results',
+                 'esp': 'Analizar resultados'}
+RUN_DONE_BTN2 = {'eng': 'Close',   
+                 'esp': 'Cerrar'}
+RUN_ERR_6 = {'eng': 'Error with potentiostat configuration:',
+             'esp': 'Hubo un fallo con la configuración del potenciostato:'}
+RUN_ERR_6_VMAX = {'eng': "The method's voltage is too extreme for this device!",
+                  'esp': "¡El voltaje del método sobrepasa la capacidad de este dispositivo!"} 
+RUN_ERR_6_BTN1 = {'eng': 'Continue',
+                  'esp': 'Continuar'}
+RUN_ERR_6_BTN2 = {'eng': 'Exit without saving',
+                  'esp': 'Salir sin guardar'}  
+RUN_ERR_7 = {'eng': 'There was an error with the pins that connect to external devices.',
+             'esp': 'Hubo un fallo con los pins que conectan con los dispositivos externos.'}
+RUN_ERR_7_BTN1 = RUN_ERR_2_BTN
+RUN_ERR_7_BTN2 = {'eng': 'Disable external devices and try again',
+                  'esp': 'Inabilitar los dispositivos externos e intentar de nuevo'}
+RUN_ERR_7_BTN3 = {'eng': 'Save and go to next task',
+                  'esp': 'Guardar y seguir a la próxima'}                   
+           
+
+
+
+
+
 
 
 
@@ -539,8 +585,6 @@ ANA_C_TYPES = {
     g.C_TYPE_AREA: {'eng': 'Area',
                     'esp': 'Área'}}
                   
-                  
-
 
 #################################
 #                               #           
@@ -665,6 +709,8 @@ CLC_TTIP_GREY_REP = {'eng': 'Analyze to proceed',
                      
 CLC_RUN_ABRV = MAI_TAB_RUN_ABRV
 CLC_REP_ABRV = MAI_TAB_REP_ABRV
+
+
 #################################
 #                               #
 #  Embed: Std. Add Fitter Plot  #

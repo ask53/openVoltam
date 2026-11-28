@@ -65,9 +65,8 @@ class VoltamogramCanvas(FigureCanvasQTAgg):
     def set_text(self):
         self.get_settings()
         lang = get_lang(self)
-        print('setting text for CANVAS in '+lang)
         
-        if self.show_title:
+        if self.show_title:         # Update the canvas title if applicable
             self.fig.suptitle(get_text(l.VGM_TTL, lang))
     
     def get_settings(self):
@@ -950,9 +949,8 @@ class VoltamogramPlot(QMainWindow):
         
         self.get_settings()
         lang = get_lang(self)
-        print('setting text on VOLTAM-O-GRAM embed in '+lang)
-        self.canvas.set_text()
-        self.canvas.axes.set_xlabel(get_text(l.VGM_XLBL, lang))
-        self.canvas.axes.set_ylabel(get_text(l.VGM_YLBL, lang))
-        self.canvas.draw_idle()
+        self.canvas.set_text()                                  # Set text on canvas
+        self.canvas.axes.set_xlabel(get_text(l.VGM_XLBL, lang)) # Set x label
+        self.canvas.axes.set_ylabel(get_text(l.VGM_YLBL, lang)) # Set y label
+        self.canvas.draw_idle()                                 # Update canvas to reflect changes
         

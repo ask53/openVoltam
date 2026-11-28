@@ -40,7 +40,6 @@ class RunPlotCanvas(FigureCanvasQTAgg):
     def set_text(self):
         self.get_settings()
         lang = get_lang(self)
-        print('Setting text for RUN PLOT CANVAS in '+lang)
         self.fig.suptitle(get_text(l.LRD_TTL, lang))
         
 
@@ -121,8 +120,7 @@ class RunPlots(QMainWindow):
     def set_text(self):
         self.get_settings()
         lang = get_lang(self)
-        print('Setting text for RUN PLOTS in '+lang)
         
-        self.canvas.set_text()
-        self.set_axis_labels()
-        self.canvas.draw_idle()
+        self.canvas.set_text()      # Set text for canvas 
+        self.set_axis_labels()      # Set axis labels
+        self.canvas.draw_idle()     # update the canvas to reflect changes!
