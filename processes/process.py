@@ -750,8 +750,9 @@ def run():
         if RELAYS_ENABLED:
             for pin in GPIO_PINS:
                 PSTAT.set_dio_pin_mode(pin, 'Output')
-                PSTAT.set_dio_value(pin, 'Low')
+                PSTAT.set_dio_value(pin, 'Low')            
     except Exception as e:
+        write_run_status(str(e))
         raise ValueError(g.R_ERROR_SET_RELAY)
     
         

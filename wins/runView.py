@@ -190,45 +190,27 @@ class WindowRunView(QMainWindow):
         w.setLayout(v1)
         w.setObjectName('error')
         self.msg_box.addWidget(w)
-        
-        #########################################################################################
-        #
-        #       TRANSLATION HEREEEEEEEE
-        #
-        #
-        #
-        #
-        #
-        #
-        #
-        #
-        #
-        ##############################################################################################################################################################################################################################################################################################################
-
+       
         # Run details scrolling text (in html or markdown format)
         self.run_details = QTextEdit()
         self.run_details.setReadOnly(True)
-        s = '<b>Tasks to run:</b><br>'
-        for task in self.tasks:
-            s = s + str(task[0])+', '+str(task[1])+'<br>'
-        self.run_details.setHtml(s)
+        self.set_run_details()
 
-        ext_dev_info = QTextEdit()
-        ext_dev_info.setReadOnly(True)
+        self.ext_dev_info = QTextEdit()
+        self.ext_dev_info.setReadOnly(True)
 
-        tab_box = QTabWidget()
-        tab_box.addTab(self.run_details, 'Run details')
-        tab_box.addTab(ext_dev_info, 'External devices')
-
+        self.info_tab_box = QTabWidget()
+        self.info_tab_box.addTab(self.run_details, '')
+        self.info_tab_box.addTab(self.ext_dev_info, '')
      
-        but_stop_run = QPushButton('\nSTOP\n')
-        but_stop_run.clicked.connect(self.stop_run)
-        but_stop_run.setToolTip('To stop run, just unplug device from computer!')
+        self.but_stop_run = QPushButton('')
+        self.but_stop_run.clicked.connect(self.stop_run)
         ######### KEEPING THIS BUTTON GREYED OUT UNTIL IT WORKS!
         #
-        but_stop_run.setEnabled(False)
+        self.but_stop_run.setEnabled(False)
         #
         ##############################
+        
         self.graphs = RunPlots(self)
         
         self.voltamogram = VoltamogramPlot(self, self.settings, title=True)
@@ -241,8 +223,8 @@ class WindowRunView(QMainWindow):
         h_split.setChildrenCollapsible(False)
 
         v_left.addWidget(self.msg_box_container)
-        v_left.addWidget(tab_box)
-        v_left.addWidget(but_stop_run)
+        v_left.addWidget(self.info_tab_box)
+        v_left.addWidget(self.but_stop_run)
 
         w_left = QWidget()
         w_left.setLayout(v_left)
@@ -264,22 +246,7 @@ class WindowRunView(QMainWindow):
         # 
         self.ws_relay = []
         '''self.relay_statuses = {}'''
-        try:
-            (run_id, rep_id) = self.tasks[0]
-            run = get_run_from_file_data(self.parent.data, run_id)
-            method = get_method_from_file_data(self.parent.data, run[g.R_UID_METHOD])
-            devs = method[g.M_EXT_DEVICES]
-            this_device = next((device for device in DEVICES if device['name'] == run[g.R_DEVICE]), None)
-            relay_pins = this_device['gpio']
-            s = '<b>External device pin mapping:</b><br>'
-            for i,dev in enumerate(devs):
-                self.relays.append(dev)
-                self.ws_relay.append([QLabel(dev+': '),QLabel('OFF')])
-                s = s + str(i+1)+'. \''+relay_pins[i]+'\' --> Device: '+dev+'<br>'
-
-            ext_dev_info.setHtml(s)
-        except Exception as e:
-            print(e)
+        
             
         # Lay out status bar "permanent" widgets
         h2 = QHBoxLayout()
@@ -372,21 +339,62 @@ class WindowRunView(QMainWindow):
             print(e)
 
     def set_run_details(self):
+        lang = get_lang(self)
+        if self.running_flag:
+            
 
-        rep = get_rep(self.parent.data, self.tasks[self.current_task])
-        
-        s = '<u>'+self.tasks[self.current_task][0]+', '+self.tasks[self.current_task][1]+'</u><br>'
-        s = s + '<b>Run type: </b>'+l.rc_types[self.run[g.R_TYPE]][g.L] +'<br>'
-        s = s + '<b>Method: </b>'+self.method[g.M_NAME] +'<br><br>'
-        
-        s = s + '<b>Device: </b>'+self.run[g.R_DEVICE]+'<br>'
-        s = s + '<b>Current range: </b>'+self.method[g.M_CURRENT_RANGE]+'<br>'
-        s = s + '<b>Sample frequency:</b> Every '+str(self.dt)+' miliseconds<br><br>'
+            rep = get_rep(self.parent.data, self.tasks[self.current_task])
+            run_num = get_run_num(self.tasks[self.current_task][0])
+            rep_num = get_rep_num(self.tasks[self.current_task][1])
+       
+            s = '<u>'+get_text(l.RUN_RUN_ABRV, lang)+run_num+', '+get_text(l.RUN_REP_ABRV, lang)+rep_num+'</u><br>'
+            s = s + '<b>'+get_text(l.RUN_INFO_TYPE, lang)+'</b>'+get_text(l.RUN_TYPES[self.run[g.R_TYPE]], lang)+'<br>'
+            s = s + '<b>'+get_text(l.RUN_INFO_METH, lang)+'</b>'+self.method[g.M_NAME] +'<br><br>'
+            
+            s = s + '<b>'+get_text(l.RUN_INFO_DVCE, lang)+'</b>'+self.run[g.R_DEVICE]+'<br>'
+            s = s + '<b>'+get_text(l.RUN_INFO_RCUR, lang)+'</b>'+self.method[g.M_CURRENT_RANGE]+'<br>'
+            s = s + '<b>'+get_text(l.RUN_INFO_FREQ_1, lang)+'</b>'+get_text(l.RUN_INFO_FREQ_2, lang)+str(self.dt)+get_text(l.RUN_INFO_FREQ_3, lang)+'<br><br>'
 
-        s = s + '<b>Run note: </b>'+self.run[g.R_NOTES]+'<br>'
-        s = s + '<b>Replicate note: </b>'+rep[g.R_NOTES]+'<br>'
+            note_run = self.run[g.R_NOTES]
+            note_rep = rep[g.R_NOTES]
+            
+            if note_run:
+                s = s + '<b>'+get_text(l.RUN_INFO_NOTE_RUN, lang)+'</b>'+note_run+'<br>'
+            if note_rep:
+                s = s + '<b>'+get_text(l.RUN_INFO_NOTE_REP, lang)+'</b>'+note_rep+'<br>'
+                
+        else: 
+            s = '<b>'+get_text(l.RUN_INFO_TSKS, lang)+'</b><br>'
+            for task in self.tasks:
+                run_num = get_run_num(str(task[0]))
+                rep_num = get_rep_num(str(task[1]))
+                s = s + get_text(l.RUN_RUN_ABRV, lang)+run_num+', '+get_text(l.RUN_REP_ABRV, lang)+rep_num+'<br>'
         
         self.run_details.setHtml(s)
+    
+    def set_ext_dev_details(self):
+        try:
+            lang = get_lang(self)
+            (run_id, rep_id) = self.tasks[0]
+            run = get_run_from_file_data(self.parent.data, run_id)
+            method = get_method_from_file_data(self.parent.data, run[g.R_UID_METHOD])
+            devs = method[g.M_EXT_DEVICES]
+            this_device = next((device for device in DEVICES if device['name'] == run[g.R_DEVICE]), None)
+            relay_pins = this_device['gpio']
+            
+            if not devs:                                            # if the method has no external devices
+                s = '<b>'+get_text(l.RUN_GPIO_NONE, lang)+'</b>'
+            else:                                                   # if there are some
+                s = '<b>'+get_text(l.RUN_GPIO_TTL, lang)+'</b><br>' #list the pinout!
+                for i,dev in enumerate(devs):
+                    self.relays.append(dev)
+                    self.ws_relay.append([QLabel(dev+': '),QLabel('OFF')])
+                    s = s + str(i+1)+'. \''+relay_pins[i]+'\' --> '+get_text(l.RUN_GPIO_DEV, lang)+dev+'<br>'
+                
+            self.ext_dev_info.setHtml(s)
+            
+        except Exception as e:
+            print(e)
 
             
 
@@ -912,6 +920,15 @@ class WindowRunView(QMainWindow):
         txt(self.but_no_relays, l.RUN_ERR_7_BTN2, lang)
         txt(self.but_pins_continue, l.RUN_ERR_7_BTN3, lang)
         
+        # Set text in tab-box
+        self.info_tab_box.setTabText(0, get_text(l.RUN_TAB0, lang)) #tab0 name
+        self.info_tab_box.setTabText(1, get_text(l.RUN_TAB1, lang)) #tab1 name
+        self.set_run_details()                                      #content of tab0
+        self.set_ext_dev_details()
+        
+        # Stop button
+        txt(self.but_stop_run, l.RUN_STOP, lang)                    # button text
+        self.but_stop_run.setToolTip(get_text(l.RUN_STOP_TT, lang)) # button tooltip
         
         
         

@@ -526,7 +526,46 @@ RUN_ERR_7_BTN1 = RUN_ERR_2_BTN
 RUN_ERR_7_BTN2 = {'eng': 'Disable external devices and try again',
                   'esp': 'Inabilitar los dispositivos externos e intentar de nuevo'}
 RUN_ERR_7_BTN3 = {'eng': 'Save and go to next task',
-                  'esp': 'Guardar y seguir a la próxima'}                   
+                  'esp': 'Guardar y seguir a la próxima'}   
+RUN_TAB0 = {'eng': 'Run details',
+            'esp': 'Detalles de la medición'}
+RUN_TAB1 = {'eng': 'External devices',
+            'esp': 'Dispositivos externos'}  
+RUN_RUN_ABRV = MAI_TAB_RUN_ABRV
+RUN_REP_ABRV = MAI_TAB_REP_ABRV      
+RUN_INFO_TYPE = {'eng': 'Run type: ',
+                 'esp': 'Tipo de medición: '}
+RUN_INFO_METH = {'eng': 'Method: ',
+                 'esp': 'Método: '}
+RUN_INFO_DVCE = {'eng': 'Device: ',
+                 'esp': 'Dispositivo: '}  
+RUN_INFO_RCUR = {'eng': 'Current range: ',
+                 'esp': 'Rango del corriente: '}      
+RUN_INFO_FREQ_1 = {'eng': 'Sample frequency: ',
+                   'esp': 'Frecuencia de recolección: '}    
+RUN_INFO_FREQ_2 = {'eng': 'Every ',
+                   'esp': 'Cada '}    
+RUN_INFO_FREQ_3 = {'eng': ' miliseconds',
+                   'esp': ' milisegundos'}  
+RUN_INFO_NOTE_RUN = {'eng': 'Run note: ',
+                     'esp': 'Nota de la medición: '}  
+RUN_INFO_NOTE_REP = {'eng': 'Replicate note: ',
+                     'esp': 'Nota de la repetición: '}
+RUN_INFO_TSKS = {'eng': 'Tasks to run:',
+                 'esp': 'Para hacer:'}  
+RUN_GPIO_TTL = {'eng': 'External device pin mapping:',
+                'esp': 'Conexciones para dispositivos externos'}
+RUN_GPIO_DEV = {'eng': 'Device: ',
+                'esp': 'Dispositivo: '}                
+RUN_GPIO_NONE = {'eng': 'This method has no external devices.',
+                 'esp': 'No hay dispositivos externos en este método.'}
+
+RUN_STOP = {'eng': '\nSTOP\n',
+            'esp': '\nALTO\n'}
+RUN_STOP_TT = {'eng': 'To stop run, just unplug device from computer!',
+               'esp': 'Para parar la medición, ¡sólo desconecta el dispositivo de la computadora!'}
+                 
+                     
            
 
 
