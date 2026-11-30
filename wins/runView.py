@@ -50,11 +50,9 @@ class WindowRunView(QMainWindow):
     def __init__(self, parent, tasks):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        #self.setWindowTitle("OpenVoltam | Run Viewer")
         
         self.parent = parent
         self.tasks = tasks
-
         self.current_task = 0
         self.port = ""
         self.process = None
@@ -65,7 +63,9 @@ class WindowRunView(QMainWindow):
         self.running_flag = False
         self.relays_enabled = True
         self.relays = []
+        self.ws_relay = []
         self.stopped = False
+        self.done = False
         self.force_close = False
         self.settings = None
         self.get_settings()
@@ -191,7 +191,7 @@ class WindowRunView(QMainWindow):
         w.setObjectName('error')
         self.msg_box.addWidget(w)
        
-        # Run details scrolling text (in html or markdown format)
+        # Run details  
         self.run_details = QTextEdit()
         self.run_details.setReadOnly(True)
         self.set_run_details()
@@ -203,6 +203,7 @@ class WindowRunView(QMainWindow):
         self.info_tab_box.addTab(self.run_details, '')
         self.info_tab_box.addTab(self.ext_dev_info, '')
      
+        # Stop button
         self.but_stop_run = QPushButton('')
         self.but_stop_run.clicked.connect(self.stop_run)
         ######### KEEPING THIS BUTTON GREYED OUT UNTIL IT WORKS!
@@ -211,12 +212,12 @@ class WindowRunView(QMainWindow):
         #
         ##############################
         
+        # Init realtime and voltamogram plots
         self.graphs = RunPlots(self)
-        
         self.voltamogram = VoltamogramPlot(self, self.settings, title=True)
-        
         self.set_voltamogram()
 
+        # Layout widgets on the window
         v_left = QVBoxLayout()
 
         h_split = QSplitter()
@@ -234,36 +235,41 @@ class WindowRunView(QMainWindow):
         h_split.addWidget(self.voltamogram)
 
 
-        #Status bar messaging
+        #############################
+        #   Status bar messaging    #
+        #############################
 
         # Count
-        count_status_lbl1 = QLabel('Task ')
+        self.count_status_lbl1 = QLabel('')
         self.count_status = QLabel('...')               # stored to self for access later
-        count_status_lbl2 = QLabel(' of ')
+        self.count_status_lbl2 = QLabel('')
         count_status_lbl3 = QLabel(str(len(self.tasks)))
 
 
-        # 
-        self.ws_relay = []
-        '''self.relay_statuses = {}'''
+        #Init relays
+        (run_id, rep_id) = self.tasks[0]
+        run = get_run_from_file_data(self.parent.data, run_id)
+        method = get_method_from_file_data(self.parent.data, run[g.R_UID_METHOD])
+        devs = method[g.M_EXT_DEVICES]
+        for dev in devs:
+            self.relays.append(dev)
+                
+        self.set_text()
         
-            
-        # Lay out status bar "permanent" widgets
+        # Lay out status bar "permanent" widgets to show relay status and task counter
         h2 = QHBoxLayout()
         for relay_lbls in self.ws_relay:     # Add relay stuff
             h2.addWidget(relay_lbls[0])
             h2.addWidget(relay_lbls[1])
             h2.addWidget(QVLine())
-        h2.addWidget(count_status_lbl1) # Add task n of N label
+        h2.addWidget(self.count_status_lbl1) # Add task n of N label
         h2.addWidget(self.count_status)
-        h2.addWidget(count_status_lbl2)
+        h2.addWidget(self.count_status_lbl2)
         h2.addWidget(count_status_lbl3)
         
         w_perm_status = QWidget()
         w_perm_status.setLayout(h2)
         self.status.addPermanentWidget(w_perm_status)
-        
-        self.set_text()
 
         self.setCentralWidget(h_split)
 
@@ -275,12 +281,13 @@ class WindowRunView(QMainWindow):
 
     def start_run(self):
         try:
+            lang = get_lang(self)
             if self.current_task < len(self.tasks):
                 if not self.process:
                     self.msg_box.setCurrentIndex(0)
                     (self.run_id, self.rep_id) = self.tasks[self.current_task]
                     self.run = get_run_from_file_data(self.parent.data, self.run_id)
-                    self.method = get_method_from_file_data(self.parent.data, self.run[g.R_UID_METHOD])      ####### CAN WE MAKE method a local variable? Not self? Check in after modifying data save routine
+                    self.method = get_method_from_file_data(self.parent.data, self.run[g.R_UID_METHOD])      
                     self.steps = self.get_steps(self.method)
                     if not self.relays_in_steps(self.steps):
                         self.relays_enabled = False
@@ -305,7 +312,8 @@ class WindowRunView(QMainWindow):
 
                     # Empty the queue
                     self.empty_q()
-
+                    
+                    # Display the details of the upcoming run to the user
                     self.set_run_details()
 
                     # Get list of GPIO pins for specific device
@@ -324,7 +332,7 @@ class WindowRunView(QMainWindow):
                     self.process.stateChanged.connect(self.handle_state)
                     self.process.finished.connect(self.handle_finished)
 
-                    self.status.showMessage('Running...')
+                    self.status.showMessage(get_text(l.RUN_STTS_RUNNING, lang))
                     self.count_status.setText(str(self.current_task+1))
 
                     if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
@@ -340,7 +348,7 @@ class WindowRunView(QMainWindow):
 
     def set_run_details(self):
         lang = get_lang(self)
-        if self.running_flag:
+        if self.running_flag:       # If we are currently running something
             
 
             rep = get_rep(self.parent.data, self.tasks[self.current_task])
@@ -362,8 +370,26 @@ class WindowRunView(QMainWindow):
                 s = s + '<b>'+get_text(l.RUN_INFO_NOTE_RUN, lang)+'</b>'+note_run+'<br>'
             if note_rep:
                 s = s + '<b>'+get_text(l.RUN_INFO_NOTE_REP, lang)+'</b>'+note_rep+'<br>'
-                
-        else: 
+        
+        elif self.done:             # If a run has completed (with or without errors)
+            s = '<u>'+get_text(l.RUN_DONE_TTL, lang)+'</u><br><br>'
+            ers = False
+            for task in self.tasks:
+                rep = get_rep(self.parent.data, task)
+                run_num = get_run_num(task[0])
+                rep_num = get_rep_num(task[1])
+                s = s +'<b>'+get_text(l.RUN_RUN_ABRV, lang)+run_num+', '+get_text(l.RUN_REP_ABRV, lang)+rep_num +'</b>: '
+                if rep[g.R_STATUS] == g.R_STATUS_COMPLETE:
+                    s = s+' <u>'+get_text(l.RUN_DONE_GOOD, lang)+'</u><br>'
+                elif rep[g.R_STATUS] == g.R_STATUS_ERROR:
+                    ers = True
+                    s = s +' <u>'+get_text(l.RUN_DONE_ER_1, lang)+'</u> '+get_text(l.RUN_DONE_ER_2, lang)+'<br>'
+            if not ers:
+                s = s + '<br>:)'
+
+            self.run_details.setHtml(s)
+            
+        else:                       # If the run has not yet begun
             s = '<b>'+get_text(l.RUN_INFO_TSKS, lang)+'</b><br>'
             for task in self.tasks:
                 run_num = get_run_num(str(task[0]))
@@ -372,9 +398,13 @@ class WindowRunView(QMainWindow):
         
         self.run_details.setHtml(s)
     
-    def set_ext_dev_details(self):
+    def set_ext_devices_details(self):
         try:
             lang = get_lang(self)
+            
+            if not self.ws_relay:
+                first_time = True
+            
             (run_id, rep_id) = self.tasks[0]
             run = get_run_from_file_data(self.parent.data, run_id)
             method = get_method_from_file_data(self.parent.data, run[g.R_UID_METHOD])
@@ -387,14 +417,17 @@ class WindowRunView(QMainWindow):
             else:                                                   # if there are some
                 s = '<b>'+get_text(l.RUN_GPIO_TTL, lang)+'</b><br>' #list the pinout!
                 for i,dev in enumerate(devs):
-                    self.relays.append(dev)
-                    self.ws_relay.append([QLabel(dev+': '),QLabel('OFF')])
                     s = s + str(i+1)+'. \''+relay_pins[i]+'\' --> '+get_text(l.RUN_GPIO_DEV, lang)+dev+'<br>'
-                
+                    ws = [QLabel(dev+': '),QLabel(get_text(l.RUN_GPIO_OFF, lang))]
+                    if first_time:                  # if first time thru, build list!
+                        self.ws_relay.append(ws)
+                    else:                           # otherwise, we are updating language, just modify existing entries
+                        self.ws_relays[i] = ws
             self.ext_dev_info.setHtml(s)
             
         except Exception as e:
             print(e)
+            
 
             
 
@@ -406,6 +439,7 @@ class WindowRunView(QMainWindow):
 
     def handle_stdout(self):
         #print('stdout')
+        lang = get_lang(self)
         data = self.process.readAllStandardOutput()
         stdout = bytes(data).decode("utf8")
         
@@ -421,15 +455,15 @@ class WindowRunView(QMainWindow):
                 try:
                     #rels = literal_eval(msgs[i])
                     [relay, state] = msgs[i].split('-')
-                    index = self.relays.index(relay)      # <<<--- enable this line when we setup integer numbering of relays!
+                    index = self.relays.index(relay)      
                     state = literal_eval(state)
-                
                     if state:
-                        self.ws_relay[index][1].setText('ON')
-                        '''self.relay_statuses[relay_index].setText('ON')'''
+                        state_lbl = get_text(l.RUN_GPIO_ON, lang)
                     else:
-                        self.ws_relay[index][1].setText('OFF')
-                        '''self.relay_statuses[relay_index].setText('OFF')'''
+                        state_lbl = get_text(l.RUN_GPIO_OFF, lang)
+                    
+                    self.ws_relay[index][1].setText(state_lbl)
+                        
                 except Exception as e:
                     print(e)
             elif prefix == g.R_STATUS_PREFIX:
@@ -482,7 +516,7 @@ class WindowRunView(QMainWindow):
                 time.sleep(0.25)
 
             if self.error_run_flag:     # If there was an error during this run
-                self.status.showMessage('Error!')
+                self.status.showMessage(get_text(l.RUN_STTS_ERROR, lang))
                 if self.error_run_msg == g.R_ERROR_NO_CONNECT:      # if the error was a failure to connect
                     self.msg_box.setCurrentIndex(2)
                 elif self.error_run_msg == g.R_ERROR_VMAX_TOO_HIGH:             # if the error is that method is incompatible with device
@@ -494,7 +528,7 @@ class WindowRunView(QMainWindow):
                     self.msg_box.setCurrentIndex(3)
                 
             else:                                       # If run completed withou an error
-                self.status.showMessage('Saving...')    # ...This will only appear if we sort out async saves here....oh well. ####
+                self.status.showMessage(get_text(l.RUN_STTS_SAVING, lang))    # ...This will only appear if we sort out async saves here....oh well. ####
                 self.synchronous_data_save()
                 
             
@@ -597,6 +631,7 @@ class WindowRunView(QMainWindow):
 
     def synchronous_data_save(self):
         try:
+            lang = get_lang(self)
             data = get_data_from_file(self.parent.path)
             task = self.tasks[self.current_task]
             rep = get_rep(data, task)
@@ -617,7 +652,7 @@ class WindowRunView(QMainWindow):
             data = remove_data_from_layout(data)
             self.parent.data = data
             self.parent.update_win()
-            self.status.showMessage('Complete.')
+            self.status.showMessage(get_text(l.RUN_STTS_COMPLETE, lang))
             self.go_to_next_step()
             
 
@@ -633,19 +668,8 @@ class WindowRunView(QMainWindow):
             self.all_done()
             
     def all_done(self):
-        s = '<u>Run summary</u><br><br>'
-        ers = False
-        for task in self.tasks:
-            rep = get_rep(self.parent.data, task)
-            if rep[g.R_STATUS] == g.R_STATUS_COMPLETE:
-                s = s +'<b>'+ task[0] + ', ' + task[1] +'</b>:   <u>Complete</u><br>'
-            elif rep[g.R_STATUS] == g.R_STATUS_ERROR:
-                ers = True
-                s = s +'<b>'+ task[0] + ', ' + task[1] +'</b>:   <u>Error</u> during the run (caution: some data may have been saved)<br>'
-        if not ers:
-            s = s + '<br>:)'
-
-        self.run_details.setHtml(s)
+        self.done = True
+        self.set_run_details()
         self.msg_box.setCurrentIndex(5)
         
 
@@ -731,7 +755,6 @@ class WindowRunView(QMainWindow):
                     g.M_RELAY_INDEX: i,
                     g.M_RELAY_STATE: False})
 
-        #print(new_method)
         return new_method
 
     def relays_in_steps(self, steps):
@@ -873,11 +896,6 @@ class WindowRunView(QMainWindow):
         except Exception as e:
             print(e)
         
-    
-                
-    '''def get_uid_of_current_rep(self):
-        return g.R_REPLICATE_UID_PREFIX + str(self.rep_current)'''
-        
     def get_settings(self):
         self.settings = self.parent.parent.settings
         
@@ -924,12 +942,15 @@ class WindowRunView(QMainWindow):
         self.info_tab_box.setTabText(0, get_text(l.RUN_TAB0, lang)) #tab0 name
         self.info_tab_box.setTabText(1, get_text(l.RUN_TAB1, lang)) #tab1 name
         self.set_run_details()                                      #content of tab0
-        self.set_ext_dev_details()
+        self.set_ext_devices_details()                              
         
         # Stop button
         txt(self.but_stop_run, l.RUN_STOP, lang)                    # button text
         self.but_stop_run.setToolTip(get_text(l.RUN_STOP_TT, lang)) # button tooltip
         
+        # Status bar
+        txt(self.count_status_lbl1, l.RUN_STTS_TASK, lang)
+        txt(self.count_status_lbl2, l.RUN_STTS_OF, lang)
         
         
     def update_win(self):
@@ -953,11 +974,14 @@ class WindowRunView(QMainWindow):
         event.accept()
         
     def closeEvent(self, event):
+        lang = get_lang(self)
         if self.force_close:
             self.accept_close(event)
         elif self.running_flag:
             event.ignore()
-            show_alert(self, "Alert!", "Sorry, cannot close this window while the run is ongoing. If you need to stop an ongoing run, just unplug the potentiostat!")
+            title = get_text(l.DIALOG_ALERT_TTL, lang)
+            msg = get_text(l.RUN_CLOSE, lang)
+            show_alert(self, title, msg)
         else:
             self.parent.setEnabled(True)
             self.parent.set_enabled_children(True)

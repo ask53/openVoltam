@@ -484,9 +484,11 @@ RCF_VLD_VMAX = {'eng': 'The max voltages in the method are too large for the sel
 #                               #
 #################################
 
+#Window title
 RUN_TTL = {'eng': 'Run viewer',
            'esp': 'Medidor'}
 
+#Upper left box
 RUN_BGN_BTN = {'eng': 'Begin run',
                'esp': 'Comenzar medición'}
 RUN_ERR_2 = {'eng': 'No potentiostat detected. Please ensure that one is connected and try again.',
@@ -527,6 +529,8 @@ RUN_ERR_7_BTN2 = {'eng': 'Disable external devices and try again',
                   'esp': 'Inabilitar los dispositivos externos e intentar de nuevo'}
 RUN_ERR_7_BTN3 = {'eng': 'Save and go to next task',
                   'esp': 'Guardar y seguir a la próxima'}   
+
+#Tab info/gpio box on left
 RUN_TAB0 = {'eng': 'Run details',
             'esp': 'Detalles de la medición'}
 RUN_TAB1 = {'eng': 'External devices',
@@ -553,6 +557,13 @@ RUN_INFO_NOTE_REP = {'eng': 'Replicate note: ',
                      'esp': 'Nota de la repetición: '}
 RUN_INFO_TSKS = {'eng': 'Tasks to run:',
                  'esp': 'Para hacer:'}  
+RUN_DONE_TTL = {'eng': 'Run summary',
+                'esp': 'Resumen de actividad'}
+RUN_DONE_GOOD = SB_GNRL_GOOD
+RUN_DONE_ER_1 = {'eng': 'Error',
+                 'esp': 'Falló'}
+RUN_DONE_ER_2 = {'eng': 'during the replicate (Caution: some data may have been saved.)',
+                 'esp': 'durante la repetición (¡Aguas! Es posible que se guardaron datos.)'}                              
 RUN_GPIO_TTL = {'eng': 'External device pin mapping:',
                 'esp': 'Conexciones para dispositivos externos'}
 RUN_GPIO_DEV = {'eng': 'Device: ',
@@ -560,19 +571,32 @@ RUN_GPIO_DEV = {'eng': 'Device: ',
 RUN_GPIO_NONE = {'eng': 'This method has no external devices.',
                  'esp': 'No hay dispositivos externos en este método.'}
 
+#Stop button               
 RUN_STOP = {'eng': '\nSTOP\n',
             'esp': '\nALTO\n'}
 RUN_STOP_TT = {'eng': 'To stop run, just unplug device from computer!',
                'esp': 'Para parar la medición, ¡sólo desconecta el dispositivo de la computadora!'}
-                 
-                     
-           
+RUN_CLOSE = {'eng': 'Sorry, cannot close this window while the run is ongoing. If you need to stop an ongoing run, just unplug the potentiostat!',
+             'esp': 'Lo siento, no se puede cerrar esta ventana durante una medición. Para parar una medición, ¡sólo desconecta el potenciostato!'}
+             
+#Right side of status bar
+RUN_STTS_TASK = {'eng': 'Task ',
+                 'esp': 'Tarea '}
+RUN_STTS_OF = {'eng': ' of ',
+               'esp': ' de '}
+RUN_GPIO_OFF = {'eng': 'OFF',
+                'esp': 'APAGAD@'}
+RUN_GPIO_ON = {'eng': 'ON',
+               'esp': 'ENCENDID@'}               
 
-
-
-
-
-
+# Left side of status bar           
+RUN_STTS_RUNNING = {'eng': 'Running...',
+                    'esp': 'Midiendo...'}
+RUN_STTS_SAVING = {'eng': 'Saving...',
+                   'esp': 'Guardando...'}
+RUN_STTS_COMPLETE = SB_GNRL_GOOD
+RUN_STTS_ERROR = {'eng': 'Error!',
+                  'esp': '¡Fallo!'}
 
 
 #################################
