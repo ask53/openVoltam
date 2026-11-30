@@ -47,8 +47,9 @@ class WindowSample(QMainWindow):
         self.progress_bar = QProgressBar()
         self.sample_id = sample_id
         self.force_close = False
-        self.settings = self.parent.parent.settings # Get settings from welcome window
-
+        self.settings = None
+        get_settings(self)
+        
         #####################
         #                   #
         #   status bar      #
@@ -140,7 +141,7 @@ class WindowSample(QMainWindow):
             self.update_win_from_parent()
 
         self.saved = True               #set this again as the process of setting text may mess with this flag, but no data has changed
-        self.set_text(self.settings[g.SET_LANG])
+        self.set_text()
         
         self.setCentralWidget(self.w)
 
@@ -179,17 +180,17 @@ class WindowSample(QMainWindow):
         return
 
     def set_mode_new(self):
+        lang = get_lang(self)
         self.mode = g.WIN_MODE_NEW                                  # set mode flag
         self.set_elements_editable(True)                            # enable all elements
         self.set_button_bar(self.but_new)                           # put appropriate button on bottom
-        lang = self.parent.parent.settings[g.SET_LANG]              # get language
         self.setWindowTitle(get_text(l.SAM_TITLE[self.mode], lang)) # set window title in lang
         
     def set_mode_edit(self):
+        lang = get_lang(self)
         self.mode = g.WIN_MODE_EDIT
         self.set_elements_editable(True)
         self.set_button_bar(self.but_existing_edit)
-        lang = self.parent.parent.settings[g.SET_LANG]              # get language
         self.setWindowTitle(get_text(l.SAM_TITLE[self.mode], lang)) # set window title in lang
         
        
@@ -225,7 +226,7 @@ class WindowSample(QMainWindow):
         user that describes the error and the function returns False.
         If no error, returns True
         """
-        lang = self.parent.parent.settings[g.SET_LANG]              # get language
+        lang = get_lang(self)            # get language
         
         if len(self.w_name.text()) < g.SAMPLE_NAME_MIN_LENGTH:
             title = get_text(l.DIALOG_ALERT_TTL, lang)
@@ -236,6 +237,8 @@ class WindowSample(QMainWindow):
             return True
     
     def save(self):
+        lang = get_lang(self)
+        
         data = self.gather_data()        
 
         # Do actual save!
@@ -246,8 +249,6 @@ class WindowSample(QMainWindow):
             savetype = g.SAVE_TYPE_SAMPLE_EDIT
             # self.set_mode_view()
         
-        lang = self.parent.parent.settings[g.SET_LANG]              # get language 
-        self.status.showMessage(get_text(l.SB_SAVE_STRT, lang), g.SB_DURATION)
         self.parent.start_async_save(savetype, [data], onSuccess=self.after_save_success, onError=self.after_save_error)
 
 
@@ -274,13 +275,16 @@ class WindowSample(QMainWindow):
         self.close()
         
     def after_save_error(self):
-        lang = self.parent.parent.settings[g.SET_LANG]              # get language
+        lang = get_lang(self)
         self.status.showMessage(get_text(l.SB_SAVE_ERRR, lang), g.SB_DURATION)
         self.set_mode_edit()
         self.set_buttons_enabled(True)
         self.set_elements_editable(True)
         
-    def set_text(self, lang):
+    def set_text(self):
+        get_settings(self)
+        lang = get_lang(self)
+        
         self.setWindowTitle(get_text(l.SAM_TITLE[self.mode], lang))
         self.w_name.setPlaceholderText(get_text(l.SAM_NAM, lang))          #
         
@@ -329,7 +333,7 @@ class WindowSample(QMainWindow):
             elif self.saved:                      # If all modified content (if any) has been saved
                 self.accept_close(event)        # we don't need to ask about saving, so accept the close action
             else:                                                   # if there is unsaved content:                                    
-                lang = self.parent.parent.settings[g.SET_LANG]      #   get language
+                lang = get_lang(self)                               #   get language
                 confirm = saveMessageBox(lang)                      #   init a dialog asking the user if they're sure
                 resp = confirm.exec()                               #   launch the dialog
                 if resp == QMessageBox.StandardButton.Save:         #   if the user selects "Save"

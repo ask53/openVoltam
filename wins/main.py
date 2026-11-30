@@ -1548,7 +1548,7 @@ class WindowMain(QMainWindow):
             self.status.showMessage(get_text(l.SB_LOAD_ERRR, lang), g.SB_DURATION)
         else:
             self.status.showMessage(get_text(l.SB_LOAD_GOOD, lang), g.SB_DURATION)
-            self.set_text(self.settings[g.SET_LANG])                # sets text and updates window
+            self.set_text()                # sets text and updates window
             setWsEnabled(self.buts, True)                                   #   Enable buttons
         self.update_file_last_modified()
         self.progress_bar.setVisible(False)
@@ -1665,10 +1665,9 @@ class WindowMain(QMainWindow):
             print('ERROR in window resize handler:')
             print(e)
             
-    def set_text(self, lang):
-        print(self.children)
-        
-        self.settings = self.parent.settings
+    def set_text(self):
+        get_settings(self)
+        lang = get_lang(self)
         
         # Menu-bar headers
         txt(self.m_session, l.MAI_MENU_TOP_SESH, lang)

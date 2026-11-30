@@ -115,7 +115,7 @@ class WindowWelcome(QMainWindow):
         w = QWidget()
         w.setLayout(v2)
         
-        self.set_text(self.settings[g.SET_LANG])
+        self.set_text()
         
         
         
@@ -213,7 +213,8 @@ class WindowWelcome(QMainWindow):
     def open_settings(self):
         self.new_win_one_of_type(WindowSettings(self))
      
-    def set_text(self, lang):
+    def set_text(self):
+        lang = get_lang(self)
         self.setWindowTitle(l.WEL_TITLE[lang])                 # Title of window (on header bar)
         txt(self.lbl_about, l.WEL_INFO, lang)                  # Info text with links, version, release, etc.
         txt(self.g1, l.WEL_SESH, lang)                         # Upper groupbox (lab session)

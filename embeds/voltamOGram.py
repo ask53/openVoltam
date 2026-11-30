@@ -44,9 +44,11 @@ class SubsetToolbar(NavigationToolbar2QT):
 
 class VoltamogramCanvas(FigureCanvasQTAgg):
     def __init__(self, parent, width=5, height=4, dpi=100, title=False):
-        self. parent = parent
+        self.parent = parent
         self.show_title = title
-        self.get_settings()
+        self.settings = None
+        get_settings(self)
+        
         self.fig = Figure(figsize=(width, height), dpi=dpi)
         super().__init__(self.fig)
         
@@ -63,17 +65,14 @@ class VoltamogramCanvas(FigureCanvasQTAgg):
         ################################################
           
     def set_text(self):
-        self.get_settings()
+        get_settings(self)
         lang = get_lang(self)
         
         if self.show_title:         # Update the canvas title if applicable
             self.fig.suptitle(get_text(l.VGM_TTL, lang))
-    
-    def get_settings(self):
-        self.settings = self.parent.settings
 
 class VoltamogramPlot(QMainWindow):
-    def __init__(self, parent, settings, title=False):
+    def __init__(self, parent, title=False):
 
         super().__init__()
         
@@ -82,7 +81,8 @@ class VoltamogramPlot(QMainWindow):
         self.dragging_end = False
         self.dragging_peak = False
         self.drag_index = 0
-        self.settings = settings
+        self.settings = None
+        get_settings(self)
             
         size_mm = g.APP.primaryScreen().physicalSize()
         width_in = size_mm.width() * g.MM2IN
@@ -945,10 +945,10 @@ class VoltamogramPlot(QMainWindow):
                 g.A_DERIV_MEAN: deriv_avg,
                 g.A_AREA: area}
                 
-    def set_text(self, lang=None):
-        
-        self.get_settings()
+    def set_text(self):
+        get_settings(self)
         lang = get_lang(self)
+        
         self.canvas.set_text()                                  # Set text on canvas
         self.canvas.axes.set_xlabel(get_text(l.VGM_XLBL, lang)) # Set x label
         self.canvas.axes.set_ylabel(get_text(l.VGM_YLBL, lang)) # Set y label

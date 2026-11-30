@@ -43,7 +43,8 @@ class WindowAnalyze(QMainWindow):
         self.results = []
         self.force_close = False
         self.settings = None
-        self.update_settings()
+        
+        get_settings(self)
         
         # Load previous analysis
         for i, task in enumerate(self.tasks):               # for each task
@@ -134,7 +135,7 @@ class WindowAnalyze(QMainWindow):
         self.set_graph(starting_index)
         
         # Set all text
-        self.set_text(self.settings[g.SET_LANG])
+        self.set_text()
 
         w = QWidget()
         w.setLayout(h2)
@@ -275,8 +276,9 @@ class WindowAnalyze(QMainWindow):
         self.status.showMessage(get_text(l.SB_SAVE_ERRR, lang), g.SB_DURATION)
         
             
-    def set_text(self, lang):
-        self.update_settings()
+    def set_text(self):
+        get_settings(self)
+        lang = get_lang(self)
         
         self.setWindowTitle(self.parent.data[g.S_NAME]+' | '+get_text(l.ANA_HEAD, lang))
         for i, title in enumerate(self.titles):             # for each rep
@@ -286,7 +288,7 @@ class WindowAnalyze(QMainWindow):
             run_s = get_text(l.ANA_RUN_ABRV, lang)+run_n
             rep_s = get_text(l.ANA_REP_ABRV, lang)+rep_n
             txt(title, s='<b>'+run_s+'  |  '+rep_s+'</b>')  # Set title 
-            self.voltamograms[i].set_text(lang)             # Set voltamogram text
+            self.voltamograms[i].set_text()                 # Set voltamogram text
             
         i = self.stack.currentIndex()
         self.update_buttons(i)                              # Updates text on next/save button
@@ -296,8 +298,7 @@ class WindowAnalyze(QMainWindow):
         txt(self.helptext, l.ANA_HELP, lang)
         txt(self.but_results, l.ANA_RLTS, lang)
         
-    def update_settings(self):
-        self.settings = self.parent.parent.settings
+
 
 
 

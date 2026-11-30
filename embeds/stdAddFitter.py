@@ -31,7 +31,7 @@ class StdAddCanvas(FigureCanvasQTAgg):
         super().__init__(fig)
 
 class StdAddFitterPlot(QMainWindow):
-    def __init__(self, parent, settings, title=False):
+    def __init__(self, parent, title=False):
 
         super().__init__()
         
@@ -39,7 +39,8 @@ class StdAddFitterPlot(QMainWindow):
         self.type = None
         self.points = None
         self.results = False
-        self.settings = settings
+        self.settings = None
+        get_settings(self)
 
         # Data to return to user 
         self.eqn = None
@@ -76,9 +77,6 @@ class StdAddFitterPlot(QMainWindow):
         widget.setLayout(layout)
         self.setCentralWidget(widget)
         self.show()
-        
-    def update_settings(self):
-        self.settings = self.parent.settings
 
     def set_view_only(self):
         self.color_avg = 'grey'
@@ -86,6 +84,7 @@ class StdAddFitterPlot(QMainWindow):
         
 
     def set_axis_labels(self):
+        get_settings(self)
         lang = get_lang(self)
         self.canvas.axes.set_xlabel(get_text(l.STD_ADD_X_LBL, lang))
         if self.type:                                                                   # If calc type has been selected

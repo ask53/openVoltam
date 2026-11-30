@@ -54,7 +54,7 @@ class WindowRunConfig(QMainWindow):
         self.close_on_save = False
         self.force_close = False
         self.settings = None
-        self.get_settings()
+        get_settings(self)
         lang = get_lang(self)
         
         self.status = self.statusBar()
@@ -187,7 +187,7 @@ class WindowRunConfig(QMainWindow):
         h1.addLayout(v2)
         h1.addLayout(v1)
         
-        self.set_text(lang)
+        self.set_text()
         
         w = QWidget()
         w.setLayout(h1)
@@ -733,8 +733,10 @@ class WindowRunConfig(QMainWindow):
     def get_settings(self):
         self.settings = self.parent.parent.settings
         
-    def set_text(self, lang):
-        self.get_settings()
+    def set_text(self):
+        get_settings(self)
+        lang = get_lang(self)
+        
         self.set_title()
         txt(self.sample_lbl, l.RCF_SAMP, lang)
         txt(self.method_lbl, l.RCF_METH, lang)

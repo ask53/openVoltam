@@ -48,6 +48,8 @@ class WindowCalculate(QMainWindow):
         self.mode_prev = None
         self.initializing = True
         self.force_close = False
+        self.settings = None
+        get_settings(self)
         
         self.reset_globals()
 
@@ -62,7 +64,8 @@ class WindowCalculate(QMainWindow):
 
         # Set the layout programatically
         self.adjust_suggestion()
-        self.settings = self.parent.parent.settings
+        
+        
         self.set_layout()
         self.initializing = False
         
@@ -356,7 +359,7 @@ class WindowCalculate(QMainWindow):
         v0.addLayout(self.results_stack)
 
         # center column        
-        self.graph = StdAddFitterPlot(self, self.settings)
+        self.graph = StdAddFitterPlot(self)
         
         h1 = QHBoxLayout()                            # row of selectors
         try:
@@ -596,6 +599,9 @@ class WindowCalculate(QMainWindow):
                         
 
     def set_layout(self):
+        get_settings(self)
+        lang = get_lang(self)
+        
         self.reset_globals()            # Reset the globals
 
         lay = self.get_full_layout()    # Get the layout
@@ -604,7 +610,6 @@ class WindowCalculate(QMainWindow):
         self.setCentralWidget(w)        # Set it! 
 
         # Set the window title
-        lang = get_lang(self)
         txt = get_text(l.CLC_HEAD_RES, lang)
         if self.mode == g.WIN_MODE_NEW: txt = get_text(l.CLC_HEAD_NEW, lang)
         elif self.mode == g.WIN_MODE_EDIT: txt = get_text(l.CLC_HEAD_EDT, lang)
@@ -1337,9 +1342,8 @@ class WindowCalculate(QMainWindow):
         self.update_calc_list()
         return
         
-    def set_text(self, lang):
-        print('setting text on CALCULATE window in '+lang)
-        self.settings = self.parent.parent.settings
+    def set_text(self):
+        print('setting text on CALCULATE window')
         self.set_layout()
         
     def event(self, event):                                 # General purpose event handler

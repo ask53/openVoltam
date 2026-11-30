@@ -625,8 +625,8 @@ def round_by_unit(value, unit):
 def get_lang(win):
     return win.settings[g.SET_LANG]
 
-
-
+def get_settings(win):
+    win.settings = win.parent.settings
 
 # Classes!
 

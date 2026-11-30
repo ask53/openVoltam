@@ -20,7 +20,8 @@ class WindowResultsView(QMainWindow):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
         self.tasks = tasks
-        self.settings = self.parent.parent.settings
+        self.settings = None
+        get_settings(self)
         
         self.voltamogram = VoltamogramPlot(self, self.settings)
 
@@ -35,17 +36,19 @@ class WindowResultsView(QMainWindow):
             
             
         
-        self.set_text(self.settings[g.SET_LANG])
+        self.set_text()
        
         self.setCentralWidget(self.voltamogram)   
 
     def update_win(self):
         data = self.parent.data
         
-    def set_text(self, lang):
+    def set_text(self):
+        get_settings(self)
+        lang = get_lang(self)
         print('setting text on GRAPHER window in '+lang)
         self.setWindowTitle(self.parent.data[g.S_NAME]+' | '+get_text(l.RVW_HEAD, lang))
-        self.voltamogram.set_text(lang)
+        self.voltamogram.set_text()
         
     def event(self, event):                                 # General purpose event handler
         if event.type() == QEvent.Type.ActivationChange:    # Check if the event is changing the activation status of the window

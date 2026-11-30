@@ -11,16 +11,19 @@ from PyQt6.QtWidgets import (
 
 class WindowName(QMainWindow):
     def __init__(self, parent, *args):  
-        super().__init__()                          # if path, load sample deets, else load empty edit window for new sample
-        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        super().__init__()                                      # if path, load sample deets, else load empty edit window for new sample
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)  # 
         self.parent = parent
         self.status = self.statusBar()
         self.force_close = False
+        self.settings = None
+        get_settings(self)
         
-        self.settings = self.parent.parent.settings
-        self.set_text(self.settings[g.SET_LANG])
-
         # Setup widgets, layout, and (if necessary) mode here
+        
+        # Then set the text on the window and all its widgets
+        self.set_text()
+
         
         
     def update_win(self):
@@ -29,7 +32,9 @@ class WindowName(QMainWindow):
         data = self.parent.data
         # update window widgets here
         
-    def set_text(self, lang):
+    def set_text(self):
+        self.get_settings()
+        lang = get_lang(self)
         print('setting text on TEMPLATE window in '+lang)
         # Set text here
             
