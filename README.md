@@ -56,7 +56,7 @@ This software ought to be able to be run on any operating system with python (al
                4. Unzip on your computer
          3. In a terminal, navigate (`cd`) into the `potentiostat > software > python > potentiostat` folder
          4. Make sure your virtual environment (from step [4]) is active and install as python package `pip install .`
-7. Now that you have all the python packages downloaded and the code configured to your system's python installation, its time to launch OpenVoltam:
+7. Now that you have all the python packages installed in a virtual environment and the code configured to your system's python installation, its time to launch OpenVoltam:
     1. In a terminal, navigate (`cd`) to the main OpenVoltam folder (the folder that contains `OpenVoltam.py`)
     2. Ensure that the virtual environment is active (linux: `source venv/bin/activate`)
     3. Launch OpenVoltam! `python -m OpenVoltam`
