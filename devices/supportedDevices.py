@@ -2,7 +2,7 @@ devices = [
     {'name': 'Rodeostat',
      'dtmin': 0.01,
      'dtmax': 0.1,
-     'maxV': 10,        # should be 10
+     'maxV': 10,
      'Ires': ['1uA', '10uA', '100uA', '1000uA'],
      'gpio': ['ExpDioPin3', 'ExpDioPin4', 'ExpDioPin5', 'ExpDioPin6', 'ExpDioPin7', 'ExpDioPin8', 'ExpDioPin9', 'ExpDioPin10']
      },
