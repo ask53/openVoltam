@@ -42,7 +42,7 @@ This software ought to be able to be run on any operating system with python (al
     2. run `python -m venv venv`. You may have to replace "python" with whatever command your system uses for pytohn ('py', 'python3', 'python3.12', 'python3.13', etc. are all common). This creates a virtual environment in a folder called "venv"
 5. Activate the venv. (Look up how to do this on your operating system. On linux, it is often `source venv/bin/activate`)
 6. Install the relevant python packages
-    1. With the venv activated, install all required packages: `pip install -r requirements.txt` This installs all packages except the potentiostat package from IORodeo. (Note: you must be in the main OpenVoltam folder for this to work; See step [4i] above for details.)
+    1. With the venv activated, install all required packages: `pip install -r requirements.txt` This installs all packages *except* the potentiostat package from IORodeo. (Note: you must be in the main OpenVoltam folder for this to work; See step [4i] above for details.)
     2. To install the potentiostat package:
         1. Navigate to the [potentiostat github repository](https://github.com/iorodeo/potentiostat)
         2. Get the code onto your machine:
