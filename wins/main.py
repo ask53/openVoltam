@@ -361,7 +361,6 @@ class WindowMain(QMainWindow):
             self.update_highlights()
             self.update_menu()
             self.update_children()
-            
         except Exception as e:
             print('Error in update_win:')
             print(e)
@@ -460,7 +459,7 @@ class WindowMain(QMainWindow):
             but_del = QPushButton()
             but_del.setIcon(QIcon(g.ICON_TRASH))
             but_del.clicked.connect(self.delete_sample)
-
+            
             v = QVBoxLayout()
             v.addWidget(lbl_s_name)
             v.addLayout(horizontalize([but_edit, but_del]))
@@ -495,7 +494,6 @@ class WindowMain(QMainWindow):
                 h.addStretch()
                 w = QWidget()
                 w.setLayout(h)
-
             tabname_len = 12
             fullname = sample[g.SA_NAME]
             if len(fullname) <= tabname_len:
@@ -506,7 +504,7 @@ class WindowMain(QMainWindow):
             self.tabs.addTab(w, name)
             self.tabs.setTabToolTip(i, fullname)
             self.tab_ids.append(sample[g.R_UID_SELF])
-        
+            
         self.centralWidget().layout().insertWidget(insert_i, self.tabs)  # insert tab widget to same spot previous tab widget was located (this preserves stretches, animationes, etc.)
         self.tabs.setCurrentIndex(self.current_tab)         # activate tab (this is needed to stay on same tab during ongoing use, rather than jumping to tab 0)
         applyStyles()
@@ -1666,7 +1664,6 @@ class WindowMain(QMainWindow):
             print(e)
             
     def set_text(self):
-        get_settings(self)
         lang = get_lang(self)
         
         # Menu-bar headers

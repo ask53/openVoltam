@@ -53,8 +53,7 @@ class WindowRunConfig(QMainWindow):
         self.saved = True
         self.close_on_save = False
         self.force_close = False
-        self.settings = None
-        get_settings(self)
+        self.settings = self.parent.settings
         lang = get_lang(self)
         
         self.status = self.statusBar()
@@ -683,8 +682,6 @@ class WindowRunConfig(QMainWindow):
 
     def set_title(self):
         lang = get_lang(self)
-        print('setting titles...')
-        print(lang)
         
         title = get_text(l.RCF_TITL_BSE, lang) + ' | '
         if self.mode == g.WIN_MODE_NEW:
@@ -729,12 +726,9 @@ class WindowRunConfig(QMainWindow):
     #   4. accept_close                     #
     #                                       #
     #########################################
-    
-    def get_settings(self):
-        self.settings = self.parent.parent.settings
+   
         
     def set_text(self):
-        get_settings(self)
         lang = get_lang(self)
         
         self.set_title()

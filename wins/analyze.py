@@ -42,9 +42,8 @@ class WindowAnalyze(QMainWindow):
         self.saved = False
         self.results = []
         self.force_close = False
-        self.settings = None
+        self.settings = self.parent.settings
         
-        get_settings(self)
         
         # Load previous analysis
         for i, task in enumerate(self.tasks):               # for each task
@@ -277,7 +276,6 @@ class WindowAnalyze(QMainWindow):
         
             
     def set_text(self):
-        get_settings(self)
         lang = get_lang(self)
         
         self.setWindowTitle(self.parent.data[g.S_NAME]+' | '+get_text(l.ANA_HEAD, lang))

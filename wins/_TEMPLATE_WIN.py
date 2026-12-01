@@ -16,8 +16,8 @@ class WindowName(QMainWindow):
         self.parent = parent
         self.status = self.statusBar()
         self.force_close = False
-        self.settings = None
-        get_settings(self)
+        self.settings = win.parent.settings
+        
         
         # Setup widgets, layout, and (if necessary) mode here
         
@@ -33,7 +33,6 @@ class WindowName(QMainWindow):
         # update window widgets here
         
     def set_text(self):
-        self.get_settings()
         lang = get_lang(self)
         print('setting text on TEMPLATE window in '+lang)
         # Set text here

@@ -626,6 +626,8 @@ def get_lang(win):
     return win.settings[g.SET_LANG]
 
 def get_settings(win):
+    """Retrieves the settings from the parent. Embeds have to call this
+    whenever they want their settings. Windows only call it on init"""
     win.settings = win.parent.settings
 
 # Classes!

@@ -67,8 +67,7 @@ class WindowRunView(QMainWindow):
         self.stopped = False
         self.done = False
         self.force_close = False
-        self.settings = None
-        self.get_settings()
+        self.settings = self.parent.settings
         
         self.q = Queue()
         self.status = self.statusBar()
@@ -214,7 +213,7 @@ class WindowRunView(QMainWindow):
         
         # Init realtime and voltamogram plots
         self.graphs = RunPlots(self)
-        self.voltamogram = VoltamogramPlot(self, self.settings, title=True)
+        self.voltamogram = VoltamogramPlot(self, title=True)
         self.set_voltamogram()
 
         # Layout widgets on the window
@@ -402,6 +401,7 @@ class WindowRunView(QMainWindow):
         try:
             lang = get_lang(self)
             
+            first_time = False
             if not self.ws_relay:
                 first_time = True
             
@@ -418,11 +418,18 @@ class WindowRunView(QMainWindow):
                 s = '<b>'+get_text(l.RUN_GPIO_TTL, lang)+'</b><br>' #list the pinout!
                 for i,dev in enumerate(devs):
                     s = s + str(i+1)+'. \''+relay_pins[i]+'\' --> '+get_text(l.RUN_GPIO_DEV, lang)+dev+'<br>'
-                    ws = [QLabel(dev+': '),QLabel(get_text(l.RUN_GPIO_OFF, lang))]
+                    
                     if first_time:                  # if first time thru, build list!
-                        self.ws_relay.append(ws)
+                        dev_name = dev+': '
+                        dev_status = get_text(l.RUN_GPIO_OFF, lang)
+                        self.ws_relay.append([QLabel(dev_name),QLabel(dev_status)])
                     else:                           # otherwise, we are updating language, just modify existing entries
-                        self.ws_relays[i] = ws
+                        vals_on = list(l.RUN_GPIO_ON.values())
+                        if self.ws_relay[i][1].text() in vals_on:       # Check if current status is ON/OFF
+                            dev_status = get_text(l.RUN_GPIO_ON, lang)  # Set matching text in appropriate lang
+                        else:
+                            dev_status = get_text(l.RUN_GPIO_OFF, lang)
+                        self.ws_relay[i][1].setText(dev_status)
             self.ext_dev_info.setHtml(s)
             
         except Exception as e:
@@ -896,11 +903,7 @@ class WindowRunView(QMainWindow):
         except Exception as e:
             print(e)
         
-    def get_settings(self):
-        self.settings = self.parent.parent.settings
-        
     def set_text(self, lang=None):
-        self.get_settings()
         lang = get_lang(self)
         
         # Set window title to "[sample name] | Run viewer"

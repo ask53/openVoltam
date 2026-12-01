@@ -20,8 +20,7 @@ class WindowResultsView(QMainWindow):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
         self.tasks = tasks
-        self.settings = None
-        get_settings(self)
+        self.settings = self.parent.settings
         
         self.voltamogram = VoltamogramPlot(self, self.settings)
 
@@ -44,7 +43,6 @@ class WindowResultsView(QMainWindow):
         data = self.parent.data
         
     def set_text(self):
-        get_settings(self)
         lang = get_lang(self)
         print('setting text on GRAPHER window in '+lang)
         self.setWindowTitle(self.parent.data[g.S_NAME]+' | '+get_text(l.RVW_HEAD, lang))

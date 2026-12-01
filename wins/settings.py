@@ -28,7 +28,7 @@ class WindowSettings(QMainWindow):
         self.reload_required = False
         self.loading = True
         self.path = self.parent.settings_path
-        self.settings = None
+        self.settings = self.parent.settings
         
         # Titles
         self.lbl_title = QLabel('...')
@@ -54,7 +54,6 @@ class WindowSettings(QMainWindow):
         w.setLayout(v1)
         self.setCentralWidget(w)
         
-        get_settings(self)
         self.set_text()
         self.loading = False                                                # Shut off loading flag to enable changes!
         
@@ -70,13 +69,14 @@ class WindowSettings(QMainWindow):
         """Takes in a starting window. Calls the that window's set_text method,
         win.set_text(). Then recursively calls the set_text method on all descendents
         of that starting window"""
-        print(win)
+        
+        win.settings = self.settings    # set settings on that window
         win.set_text()                  # set text on that window
         
         if type(win.children) == type([]):                      # If window hsa children
             for child in win.children:                          # loop thru all children               
                 self.set_text_all_descendants_from(child) # Call this same method for each child
-        
+    
     def save_settings(self):
         
         if self.loading:
@@ -104,7 +104,6 @@ class WindowSettings(QMainWindow):
         data = self.parent.data
         
     def set_text(self):
-        get_settings(self)
         lang = get_lang(self)
         
         #Set fixed text

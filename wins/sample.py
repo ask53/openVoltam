@@ -47,8 +47,7 @@ class WindowSample(QMainWindow):
         self.progress_bar = QProgressBar()
         self.sample_id = sample_id
         self.force_close = False
-        self.settings = None
-        get_settings(self)
+        self.settings = self.parent.settings
         
         #####################
         #                   #
@@ -282,7 +281,6 @@ class WindowSample(QMainWindow):
         self.set_elements_editable(True)
         
     def set_text(self):
-        get_settings(self)
         lang = get_lang(self)
         
         self.setWindowTitle(get_text(l.SAM_TITLE[self.mode], lang))

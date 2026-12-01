@@ -48,8 +48,7 @@ class WindowCalculate(QMainWindow):
         self.mode_prev = None
         self.initializing = True
         self.force_close = False
-        self.settings = None
-        get_settings(self)
+        self.settings = self.parent.settings
         
         self.reset_globals()
 
@@ -599,7 +598,6 @@ class WindowCalculate(QMainWindow):
                         
 
     def set_layout(self):
-        get_settings(self)
         lang = get_lang(self)
         
         self.reset_globals()            # Reset the globals
