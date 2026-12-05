@@ -16,7 +16,7 @@ class WindowName(QMainWindow):
         self.parent = parent
         self.status = self.statusBar()
         self.force_close = False
-        self.settings = win.parent.settings
+        self.settings = self.parent.settings
         
         
         # Setup widgets, layout, and (if necessary) mode here

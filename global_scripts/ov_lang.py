@@ -775,6 +775,68 @@ CLC_REP_ABRV = MAI_TAB_REP_ABRV
 
 
 #################################
+#                               #           
+#    Window: Method builder     #
+#                               #
+#################################
+
+# Window header
+MTH_HEAD_BUILDER = {'eng': 'Method builder',
+                    'esp': 'Taller de métodos'}
+MTH_HEAD_VIEW = {'eng': 'View method',
+                 'esp': 'Ver método'}
+MTH_HEAD_MODIFY = {'eng': 'Modify method',
+                 'esp': 'Modificar método'}
+
+# Method name field
+MTH_NAME = {'eng': 'Method name',
+            'esp': 'Nombrar el método'}
+            
+# Save buttons
+
+
+# Tab names
+
+#########################
+#   TAB: Configuration  #
+#########################
+
+# GROUP: Method parameters
+MTH_PARAM_DT_0 = {'eng': 'Sample frequency:',
+                  'esp': 'Frecuencia del muestreo:'}
+MTH_PARAM_DT_1 = {'eng': 'Hz',
+                  'esp': 'Hz'}
+
+# GROUP: External devices
+
+# GROUP: Add/edit step
+
+# GROUP: Display chart
+
+# GROUP: Chart buttons
+
+
+#########################
+#   TAB: Analysis       #
+#########################
+
+# GROUP: Peak location
+
+# GROUP: Smoothing
+
+# GROUP: Filtering
+
+#########################
+#   TAB: Calculation    #
+#########################
+
+#########################
+#Method builder dialogs #
+#########################
+
+
+
+#################################
 #                               #
 #  Embed: Std. Add Fitter Plot  #
 #                               #

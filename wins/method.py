@@ -116,6 +116,7 @@ class WindowMethod(QMainWindow):
         self.path = path
         self.method_id = method_id
         self.mode_changable = mode_changable
+        self.settings = self.parent.settings
 
         self.saved = True
         self.analysis_change = False
@@ -135,13 +136,12 @@ class WindowMethod(QMainWindow):
         # Method name field
         self.name = QLineEdit()
         self.name.setObjectName('ov-method-name')
-        self.name.setPlaceholderText('Profile name')
         self.name.textChanged.connect(self.changed_name)
     
         # Define method-wide parameters
-        dt_lbl_0 = QLabel('Sample frequency:')   # sample frequency
+        self.dt_lbl_0 = QLabel('')   # sample frequency
         self.dt = QDoubleSpinBox()
-        dt_lbl_1 = QLabel('Hz')
+        self.dt_lbl_1 = QLabel('')     # Sample frequency unit
         self.dt.setMinimum(g.M_SAMPLE_FREQ_MIN)
         self.dt.setMaximum(g.M_SAMPLE_FREQ_MAX)
         self.dt.setValue(1)
@@ -190,7 +190,7 @@ class WindowMethod(QMainWindow):
                      self.but_edit_name_only]
 
         v1 = QVBoxLayout()
-        v1.addLayout(horizontalize([dt_lbl_0, self.dt, dt_lbl_1], True))
+        v1.addLayout(horizontalize([self.dt_lbl_0, self.dt, self.dt_lbl_1], True))
         v1.addLayout(horizontalize([current_range_lbl, self.current_range], True))
         v1.addStretch()
         g1 = QGroupBox('Method parameters')
@@ -502,6 +502,7 @@ class WindowMethod(QMainWindow):
             self.init_step_form_values()
 
         self.init_values()
+        self.set_text()
 
         if not self.mode == g.WIN_MODE_NEW: 
             self.set_values()
@@ -1554,10 +1555,14 @@ class WindowMethod(QMainWindow):
         self.graph.update_plot(self.steps, self.relays, show_labels=lbls, show_xticks=lbls)
 
     def set_header(self):  
-        if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT :
-            self.setWindowTitle('Method Builder | '+self.name.text())   
-        else:
-            self.setWindowTitle('View method | '+self.name.text())
+        lang = get_lang(self)
+        if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT: # New or edit in builder
+            self.setWindowTitle(get_text(l.MTH_HEAD_BUILDER, lang)+' | '+self.name.text())   
+        elif self.mode == g.WIN_MODE_VIEW_ONLY:                         # View method
+            self.setWindowTitle(get_text(l.MTH_HEAD_VIEW, lang)+' | '+self.name.text())            
+        else:                                                           # Make minor modifications to used method
+            self.setWindowTitle(get_text(l.MTH_HEAD_MODIFY, lang)+' | '+self.name.text())
+            
 
     def ramp_scan_rate_to_duration(self):
 
@@ -1585,6 +1590,15 @@ class WindowMethod(QMainWindow):
     def update_win(self):
         """Necessary function, called by parent, when data is updated. Please, do not delete!"""
         return
+        
+    def set_text(self):
+        lang = get_lang(self)
+        print('setting text on METHOD BUILDER in '+lang)
+        self.set_header()
+        self.name.setPlaceholderText(get_text(l.MTH_NAME, lang))
+        txt(self.dt_lbl_0, l.MTH_PARAM_DT_0, lang)
+        txt(self.dt_lbl_1, l.MTH_PARAM_DT_1, lang)
+        # Set text here
         
     def closeEvent(self, event):
         if not self.saved:
