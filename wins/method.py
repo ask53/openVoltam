@@ -147,17 +147,16 @@ class WindowMethod(QMainWindow):
         self.dt.setValue(1)
         self.dt.valueChanged.connect(self.changed_value)
 
-        current_range_lbl = QLabel("Device current range")  # Current range
+        self.current_range_lbl = QLabel('')  # Current range
         self.current_range = QComboBox()
-        self.current_range.setPlaceholderText('Select...')
         for cr in g.CURRENT_RANGES:    
             self.current_range.addItem(cr)
         self.current_range.currentIndexChanged.connect(self.changed_value)
 
-        gRelay = QGroupBox('External devices')
+        self.gRelay = QGroupBox('')
         self.vRelay = QVBoxLayout()
         self.vRelay.addStretch()
-        gRelay.setLayout(self.vRelay)
+        self.gRelay.setLayout(self.vRelay)
 
         # Graph stuff
         self.hide_plot_lbls = QCheckBox('Hide plot labels')
@@ -191,10 +190,10 @@ class WindowMethod(QMainWindow):
 
         v1 = QVBoxLayout()
         v1.addLayout(horizontalize([self.dt_lbl_0, self.dt, self.dt_lbl_1], True))
-        v1.addLayout(horizontalize([current_range_lbl, self.current_range], True))
+        v1.addLayout(horizontalize([self.current_range_lbl, self.current_range], True))
         v1.addStretch()
-        g1 = QGroupBox('Method parameters')
-        g1.setLayout(v1)
+        self.g1 = QGroupBox('')
+        self.g1.setLayout(v1)
 
         #####################################
         #                                   #
@@ -450,7 +449,7 @@ class WindowMethod(QMainWindow):
             self.buts_inactive_while_adding = [self.but_edit]
 
             vleft = QVBoxLayout()
-            vleft.addLayout(horizontalize([g1, gRelay]))
+            vleft.addLayout(horizontalize([self.g1, self.gRelay]))
             vleft.addWidget(QHLine())
             vleft.addStretch()
             vleft.addWidget(self.g_step)
@@ -460,7 +459,7 @@ class WindowMethod(QMainWindow):
 
         else:                                               # if neither NEW nor EDIT modes 
             vleft = QVBoxLayout()
-            vleft.addLayout(horizontalize([g1, gRelay]))
+            vleft.addLayout(horizontalize([self.g1, self.gRelay]))
             vleft.addWidget(QHLine())
             vleft.addStretch()
             vleft.addWidget(self.profile_chart)
@@ -762,6 +761,7 @@ class WindowMethod(QMainWindow):
 
 
     def refresh_relays(self):
+        lang = get_lang(self)
         # clear upper relay content
         for child in self.vRelay.children():
             for i in reversed(range(child.count())):
@@ -771,7 +771,7 @@ class WindowMethod(QMainWindow):
 
         # reset relay boxes in upper pane     
         for i,relay in enumerate(self.relays):                      # For each relay
-            txt = QLabel("Relay "+str(i+1)+" controls:")            # Create the label
+            txt = QLabel(get_text(l.MTH_EXTDEV_RELAY_0, lang)+str(i+1)+get_text(l.MTH_EXTDEV_RELAY_1, lang))            # Create the label
             fill = get_relay_text(relay, i)                         # Get the value for the textbox
             val = QLineEdit()                                       # Create the textbox
             if relay == "":                                         # If no device name has been entered by user
@@ -786,7 +786,8 @@ class WindowMethod(QMainWindow):
             h.addWidget(val)
             
             if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
-                delete = QPushButton('delete')                          # Add a delete button to each row
+                delete = QPushButton('')                          # Add a delete button to each row
+                delete.setIcon(QIcon(g.ICON_TRASH))
                 delete.clicked.connect(partial(self.delete_relay, i))   # When the delete button is pushed, do some stuff
                 h.addWidget(delete)
             else:
@@ -802,7 +803,7 @@ class WindowMethod(QMainWindow):
         if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
 
             # Add 'add' button back in to upper pane
-            self.add_relay_but = QPushButton('Add external device')
+            self.add_relay_but = QPushButton(get_text(l.MTH_EXTDEV_ADD, lang))
             self.add_relay_but.clicked.connect(self.add_relay)
             h = QHBoxLayout()
             h.addWidget(self.add_relay_but)
@@ -1556,13 +1557,20 @@ class WindowMethod(QMainWindow):
 
     def set_header(self):  
         lang = get_lang(self)
+        
+        # Grab the first part of the header based on the mode
         if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT: # New or edit in builder
-            self.setWindowTitle(get_text(l.MTH_HEAD_BUILDER, lang)+' | '+self.name.text())   
+            t = get_text(l.MTH_HEAD_BUILDER, lang)
         elif self.mode == g.WIN_MODE_VIEW_ONLY:                         # View method
-            self.setWindowTitle(get_text(l.MTH_HEAD_VIEW, lang)+' | '+self.name.text())            
+            t = get_text(l.MTH_HEAD_VIEW, lang)
         else:                                                           # Make minor modifications to used method
-            self.setWindowTitle(get_text(l.MTH_HEAD_MODIFY, lang)+' | '+self.name.text())
+            t = get_text(l.MTH_HEAD_MODIFY, lang)
+        
+        # If the method has been named, include the name on the header
+        if self.name.text():
+            t = t + ' | ' + self.name.text()
             
+        self.setWindowTitle(t)
 
     def ramp_scan_rate_to_duration(self):
 
@@ -1594,10 +1602,23 @@ class WindowMethod(QMainWindow):
     def set_text(self):
         lang = get_lang(self)
         print('setting text on METHOD BUILDER in '+lang)
+        
+        # Window header
         self.set_header()
+        
+        # Method name
         self.name.setPlaceholderText(get_text(l.MTH_NAME, lang))
-        txt(self.dt_lbl_0, l.MTH_PARAM_DT_0, lang)
+        
+        # Group: Method parameters
+        txt(self.g1, l.MTH_G_MPARAMS, lang)
+        txt(self.dt_lbl_0, l.MTH_PARAM_DT_0, lang)                      # Sample frequency
         txt(self.dt_lbl_1, l.MTH_PARAM_DT_1, lang)
+        txt(self.current_range_lbl, l.MTH_PARAM_CURR_RANGE, lang)       # Device current range
+        self.current_range.setPlaceholderText(get_text(l.RCF_SLCT, lang))
+        
+        # Group: External devices
+        txt(self.gRelay, l.MTH_G_EXTDEV, lang)
+        
         # Set text here
         
     def closeEvent(self, event):

@@ -802,12 +802,24 @@ MTH_NAME = {'eng': 'Method name',
 #########################
 
 # GROUP: Method parameters
+MTH_G_MPARAMS = {'eng': 'Method parameters',
+                 'esp': 'Propiedades del método'}
 MTH_PARAM_DT_0 = {'eng': 'Sample frequency:',
                   'esp': 'Frecuencia del muestreo:'}
 MTH_PARAM_DT_1 = {'eng': 'Hz',
                   'esp': 'Hz'}
+MTH_PARAM_CURR_RANGE = {'eng': 'Device current range',
+                        'esp': 'Rango de corriente del dispositivo'}
 
 # GROUP: External devices
+MTH_G_EXTDEV = RUN_TAB1
+MTH_EXTDEV_RELAY_0 = {'eng': 'Relay ',
+                      'esp': 'Relé '}
+MTH_EXTDEV_RELAY_1 = {'eng': ' controls:',
+                      'esp': ' controla:'}
+MTH_EXTDEV_ADD = {'eng': 'Add external device',
+                  'esp': 'Dispositivo externo nuevo'}
+                      
 
 # GROUP: Add/edit step
 
