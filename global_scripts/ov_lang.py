@@ -819,6 +819,8 @@ MTH_EXTDEV_RELAY_1 = {'eng': ' controls:',
                       'esp': ' controla:'}
 MTH_EXTDEV_ADD = {'eng': 'Add external device',
                   'esp': 'Dispositivo externo nuevo'}
+MTH_EXTDEV_PLACEHOLDER = {'eng': 'device ',
+                          'esp': 'dispositivo '}
                       
 
 # GROUP: Add/edit step

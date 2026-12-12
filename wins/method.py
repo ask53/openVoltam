@@ -772,7 +772,7 @@ class WindowMethod(QMainWindow):
         # reset relay boxes in upper pane     
         for i,relay in enumerate(self.relays):                      # For each relay
             txt = QLabel(get_text(l.MTH_EXTDEV_RELAY_0, lang)+str(i+1)+get_text(l.MTH_EXTDEV_RELAY_1, lang))            # Create the label
-            fill = get_relay_text(relay, i)                         # Get the value for the textbox
+            fill = get_relay_text(self, relay, i)                         # Get the value for the textbox
             val = QLineEdit()                                       # Create the textbox
             if relay == "":                                         # If no device name has been entered by user
                 val.setPlaceholderText(fill)                        #   Set placeholder text
@@ -788,6 +788,7 @@ class WindowMethod(QMainWindow):
             if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
                 delete = QPushButton('')                          # Add a delete button to each row
                 delete.setIcon(QIcon(g.ICON_TRASH))
+                delete.setToolTip(get_text(l.TT_DEL, lang))
                 delete.clicked.connect(partial(self.delete_relay, i))   # When the delete button is pushed, do some stuff
                 h.addWidget(delete)
             else:
@@ -820,7 +821,7 @@ class WindowMethod(QMainWindow):
                     self.vStepRelays.itemAt(i).widget().setParent(None)
 
             for i, relay in enumerate(self.relays):
-                fill = get_relay_text(relay, i)                         # Get the value for the textbox
+                fill = get_relay_text(self, relay, i)                         # Get the value for the textbox
                 step_chk = QCheckBox(fill+' on during step?')           # Add a checkbox to the "Add/Edit Step" pane for this relay
                 self.vStepRelays.insertWidget(self.vStepRelays.count()-1, step_chk)
                 
@@ -964,7 +965,7 @@ class WindowMethod(QMainWindow):
             ws_relay = []
             for j,relay in enumerate(self.relays):
                 w = QLabel()
-                name = get_relay_text(relay, j)
+                name = get_relay_text(self, relay, j)
                 w.setToolTip(name+' OFF')
                 if j in step[g.M_RELAYS_ON]:
                     w.setPixmap(QPixmap(g.ICON_RELAY[j]))
@@ -1618,6 +1619,7 @@ class WindowMethod(QMainWindow):
         
         # Group: External devices
         txt(self.gRelay, l.MTH_G_EXTDEV, lang)
+        self.refresh_relays()                   # Update lang stuff in ext devices groupbox
         
         # Set text here
         

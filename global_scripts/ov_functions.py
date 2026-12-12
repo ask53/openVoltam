@@ -470,9 +470,10 @@ def html_escape(s):
     s = s.replace("'", "&#39;")
     return s
 
-def get_relay_text(name, i):
+def get_relay_text(win, name, i):
+    lang = get_lang(win)
     if name == "":
-        return 'device '+str(i+1)
+        return get_text(l.MTH_EXTDEV_PLACEHOLDER, lang)+str(i+1)
     return name
 
 def show_warning(title, msg):
