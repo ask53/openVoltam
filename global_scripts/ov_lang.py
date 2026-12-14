@@ -792,6 +792,16 @@ MTH_HEAD_MODIFY = {'eng': 'Modify method',
 MTH_NAME = {'eng': 'Method name',
             'esp': 'Nombrar el método'}
             
+# Method plot
+MTH_V = {'eng': 'V',
+         'esp': 'V'}
+MTH_GRAPH_TTL = {'eng': 'Applied voltage [V] vs. time [s]',
+                 'esp': 'Voltaje [V] aplicado vs. tiempo [s]'}
+MTH_GRAPH_DATA = {'eng': 'data',
+                  'esp': 'señal'}
+MTH_GRAPH_BACK = {'eng': 'background',
+                  'esp': 'fondo'}
+            
 # Save buttons
 
 

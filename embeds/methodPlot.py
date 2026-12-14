@@ -30,7 +30,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 class MethodPlot(Canvas):
-    def __init__(self):
+    def __init__(self, parent):
+        
+        self.parent = parent
+        self.settings = parent.settings
 
         size_mm = g.APP.primaryScreen().physicalSize()
         width_in = size_mm.width() * g.MM2IN
@@ -42,9 +45,13 @@ class MethodPlot(Canvas):
         super().__init__(self.fig)
         
         self.update_plot([], [])
+        
 
         
     def update_plot(self, steps, relays, show_labels=False, show_xticks=True, reps=1):
+        get_settings(self)
+        lang = get_lang(self)
+        
         self.axes.cla()
         
 
@@ -98,10 +105,10 @@ class MethodPlot(Canvas):
                         t_ticks.append(t1)
                     if v0 not in v_ticks:
                         v_ticks.append(v0)
-                        v_ticks_lbl.append(str(v0)+'V')
+                        v_ticks_lbl.append(str(v0)+get_text(l.MTH_V, lang))
                     if v1 not in v_ticks:
                         v_ticks.append(v1)
-                        v_ticks_lbl.append(str(v1)+'V')
+                        v_ticks_lbl.append(str(v1)+get_text(l.MTH_V, lang))
 
                     if step[g.M_DATA_COLLECT] == g.M_DATA_SIGNAL:
                         segs_data.append((t0,t1))
@@ -120,7 +127,7 @@ class MethodPlot(Canvas):
 
         try:
             self.axes.plot(t, v, 'black')
-            self.axes.set_title('Applied voltage [V] vs. time [s]')
+            self.axes.set_title(get_text(l.MTH_GRAPH_TTL, lang))
             
         
             
@@ -135,9 +142,9 @@ class MethodPlot(Canvas):
             seg_relay_props = []
             k = 0
             for k in range(N_relays):
-                seg_relay_props.append({'pos':ymin-(k+1)*adj, 'color':relay_colors[k%2], 'lbl':get_relay_text(relays[k], k)})
-            seg_data_props = {'pos':ymin-(k+3)*adj, 'color':'darkviolet', 'lbl':'data'}
-            seg_background_props = {'pos':ymin-(k+4)*adj, 'color':'thistle', 'lbl':'background'}
+                seg_relay_props.append({'pos':ymin-(k+1)*adj, 'color':relay_colors[k%2], 'lbl':get_relay_text(self, relays[k], k)})
+            seg_data_props = {'pos':ymin-(k+3)*adj, 'color':'darkviolet', 'lbl':get_text(l.MTH_GRAPH_DATA, lang)}
+            seg_background_props = {'pos':ymin-(k+4)*adj, 'color':'thistle', 'lbl':get_text(l.MTH_GRAPH_BACK, lang)}
 
          
             v_ticks.append(seg_data_props['pos'])
@@ -218,6 +225,7 @@ class MethodPlot(Canvas):
         [xmin, xmax] = self.axes.get_xlim()
         span = xmax-xmin
         return 0.015 * span
+        
 
         
         

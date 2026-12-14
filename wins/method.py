@@ -161,7 +161,7 @@ class WindowMethod(QMainWindow):
         # Graph stuff
         self.hide_plot_lbls = QCheckBox('Hide plot labels')
         self.hide_plot_lbls.stateChanged.connect(self.refresh_graph)
-        self.graph = MethodPlot()
+        self.graph = MethodPlot(self)
         graph_area = QScrollArea()
         graph_area.setObjectName('ov-graph-area')
         graph_area.setWidget(self.graph)
@@ -475,11 +475,23 @@ class WindowMethod(QMainWindow):
         vright.addWidget(self.graph)
         vright.addWidget(self.hide_plot_lbls)
         
-        hConfig = QHBoxLayout()
-        hConfig.addLayout(vleft)
-        hConfig.addLayout(vright)
-        wConfig = QWidget()
-        wConfig.setLayout(hConfig)
+        wleft = QWidget()
+        wleft.setLayout(vleft)
+        wright = QWidget()
+        wright.setLayout(vright)
+        
+        wConfig = QSplitter()
+        wConfig.setChildrenCollapsible(False)
+        wConfig.setOrientation(Qt.Orientation.Horizontal)
+        wConfig.addWidget(wleft)
+        wConfig.addWidget(wright)
+        
+        
+        #hConfig = QHBoxLayout()
+        #hConfig.addLayout(vleft)
+        #hConfig.addLayout(vright)
+        #wConfig = QWidget()
+        #wConfig.setLayout(hConfig)
         
         tab_layout = QTabWidget()
         tab_layout.setTabPosition(QTabWidget.TabPosition.North)
@@ -804,11 +816,13 @@ class WindowMethod(QMainWindow):
         if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
 
             # Add 'add' button back in to upper pane
-            self.add_relay_but = QPushButton(get_text(l.MTH_EXTDEV_ADD, lang))
+            self.add_relay_but = QPushButton()
+            self.add_relay_but.setIcon(QIcon(g.ICON_PLUS))
+            self.add_relay_but.setToolTip(get_text(l.MTH_EXTDEV_ADD, lang))
             self.add_relay_but.clicked.connect(self.add_relay)
             h = QHBoxLayout()
             h.addWidget(self.add_relay_but)
-            self.vRelay.insertLayout(self.vRelay.count()-1, h)
+            self.vRelay.insertLayout(0, h)
             if len(self.relays) >= g.M_RELAY_MAX:
                 self.add_relay_but.setEnabled(False)
             else:
