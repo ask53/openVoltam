@@ -930,10 +930,28 @@ MTH_BTN_CANCEL = DIALOG_DISC_BUT_CNCL
 #########################
 
 # GROUP: Peak location
+MTH_ANLY_MIN = {'eng': 'Min',
+                'esp': 'Mín'}
+MTH_ANLY_MAX = {'eng': 'Max',
+                'esp': 'Máx'} 
+MTH_GBOX_PEAK = {'eng': 'Expected peak location',
+                 'esp': 'Ubicación esperada del máximo'}
 
 # GROUP: Smoothing
+MTH_SAVGOL_LEN = {'eng': 'Window length',
+                  'esp': 'Longitud del marco'}
+MTH_SAVGOL_ORDER = {'eng': 'Order of polynomial fit',
+                    'esp': 'Orden de la regresión polinómica'}
+MTH_SAVGOL_TTL = {'eng': 'Use Savitzky-Golay smoothing',
+                  'esp': 'Alisar con el algoritmo Savitzky-Golay'}
 
 # GROUP: Filtering
+MTH_LP_ORDER = {'eng': 'Order',
+                'esp': 'Orden'}
+MTH_LP_FREQ = {'eng': 'Critical frequency',
+               'esp': 'Frecuencia crítica'}
+MTH_LP_TTL = {'eng': 'Use Low-pass Butterworth smoothing',   
+              'esp': 'Usar un filtro Butterworth de paso bajo'}
 
 #########################
 #   TAB: Calculation    #

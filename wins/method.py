@@ -201,56 +201,56 @@ class WindowMethod(QMainWindow):
         #                                   #
         #####################################
 
-        peak_min_lbl = QLabel("Min")
-        peak_max_lbl = QLabel("Max")
+        self.peak_min_lbl = QLabel('')
+        self.peak_max_lbl = QLabel('')
         self.peak_min = QDoubleSpinBox()
         self.peak_max = QDoubleSpinBox()
         self.peak_min.setMinimum(-999)
         self.peak_max.setMinimum(-999)
         self.peak_min.valueChanged.connect(self.analysis_impacted)
         self.peak_max.valueChanged.connect(self.analysis_impacted)
-        peak_min_unit_lbl = QLabel("V")
-        peak_max_unit_lbl = QLabel("V")
+        self.peak_min_unit_lbl = QLabel('')
+        self.peak_max_unit_lbl = QLabel('')
 
         g_peak_lay = QVBoxLayout()
-        g_peak_lay.addLayout(horizontalize([peak_min_lbl, self.peak_min, peak_min_unit_lbl], True))
-        g_peak_lay.addLayout(horizontalize([peak_max_lbl, self.peak_max, peak_max_unit_lbl], True))
-        g_peak = QGroupBox("Expected peak location")
-        g_peak.setLayout(g_peak_lay)
+        g_peak_lay.addLayout(horizontalize([self.peak_min_lbl, self.peak_min, self.peak_min_unit_lbl], True))
+        g_peak_lay.addLayout(horizontalize([self.peak_max_lbl, self.peak_max, self.peak_max_unit_lbl], True))
+        self.g_peak = QGroupBox('')
+        self.g_peak.setLayout(g_peak_lay)
 
-        sg_window_lbl = QLabel("Window length")
-        sg_order_lbl = QLabel("Order of polynomial fit")
+        self.sg_window_lbl = QLabel('')
+        self.sg_order_lbl = QLabel('')
         self.sg_window = QSpinBox()
         self.sg_order = QSpinBox()
         self.sg_window.setRange(0,999999)
         self.sg_order.setRange(0,99)
-        self.g_sg = QGroupBox("Use Savitzky-Golay smoothing")
+        self.g_sg = QGroupBox('')
         self.sg_window.valueChanged.connect(self.analysis_impacted)
         self.sg_order.valueChanged.connect(self.analysis_impacted)
         self.g_sg.toggled.connect(self.analysis_impacted)
         g_sg_lay = QVBoxLayout()
-        g_sg_lay.addLayout(horizontalize([sg_window_lbl, self.sg_window], True))
-        g_sg_lay.addLayout(horizontalize([sg_order_lbl, self.sg_order], True))
+        g_sg_lay.addLayout(horizontalize([self.sg_window_lbl, self.sg_window], True))
+        g_sg_lay.addLayout(horizontalize([self.sg_order_lbl, self.sg_order], True))
         self.g_sg.setCheckable(True)
         self.g_sg.setLayout(g_sg_lay)
 
-        lp_order_lbl = QLabel("Order")
-        lp_freq_lbl = QLabel("Critical frequency")
+        self.lp_order_lbl = QLabel('')
+        self.lp_freq_lbl = QLabel('')
         self.lp_order = QSpinBox()
         self.lp_freq = QDoubleSpinBox()
-        self.g_lp = QGroupBox("Use Low-pass Butterworth smoothing")
+        self.g_lp = QGroupBox('')
         self.g_lp.toggled.connect(self.analysis_impacted)
         self.lp_order.valueChanged.connect(self.analysis_impacted)
         self.lp_freq.valueChanged.connect(self.analysis_impacted)
         g_lp_lay = QVBoxLayout()
-        g_lp_lay.addLayout(horizontalize([lp_order_lbl, self.lp_order], True))
-        g_lp_lay.addLayout(horizontalize([lp_freq_lbl, self.lp_freq], True))
+        g_lp_lay.addLayout(horizontalize([self.lp_order_lbl, self.lp_order], True))
+        g_lp_lay.addLayout(horizontalize([self.lp_freq_lbl, self.lp_freq], True))
         self.g_lp.setCheckable(True)
         self.g_lp.setLayout(g_lp_lay)
 
         vA = QVBoxLayout()
         
-        vA.addWidget(g_peak)
+        vA.addWidget(self.g_peak)
         vA.addWidget(self.g_sg)
         vA.addWidget(self.g_lp)
         vA.addStretch()
@@ -410,10 +410,7 @@ class WindowMethod(QMainWindow):
             self.g_step = QGroupBox('')
             self.g_step.setObjectName('add-edit-step')
             self.g_step.setLayout(v2)           
-            #policy = self.g_step.sizePolicy()      # get existing size policy of g_step
-            #policy.setRetainSizeWhenHidden(True)   # modify policy so that g1 takes up space regardless of whether shown or hidden
-            #self.g_step.setSizePolicy(policy)      # set g_step's size policy to the modified version.
-
+            
             # Buttons to manipulate steps
             self.but_up = QPushButton()
             self.but_down = QPushButton()
@@ -483,13 +480,6 @@ class WindowMethod(QMainWindow):
         wConfig.addWidget(wleft)
         wConfig.addWidget(wright)
         
-        
-        #hConfig = QHBoxLayout()
-        #hConfig.addLayout(vleft)
-        #hConfig.addLayout(vright)
-        #wConfig = QWidget()
-        #wConfig.setLayout(hConfig)
-        
         self.wTab = QTabWidget()
         self.wTab.setTabPosition(QTabWidget.TabPosition.North)
         self.wTab.addTab(wConfig, '')
@@ -531,8 +521,6 @@ class WindowMethod(QMainWindow):
         txt(self.g_step, l.MTH_BTN_ADD, lang)
         txt(self.but_add_step, l.MTH_STEP_BTN_ADD, lang)
 
-        #self.but_add_step.setText(l.sp_add_btn[g.L])
-       
         # Reset all values common to all runs
         self.step_name.setText('')
         self.data_collect.setCurrentIndex(0)
@@ -859,10 +847,8 @@ class WindowMethod(QMainWindow):
         self.init_step_form_values()                     # initialize all form values
         
         # Modify title and button text
-        #self.g_step.setTitle(l.sp_edit_step[g.L])
         txt(self.g_step, l.MTH_BTN_EDIT, lang)
         txt(self.but_add_step, l.MTH_STEP_BTN_EDIT, lang)
-        #self.but_add_step.setText(l.sp_edit_btn[g.L])
         
         # Set top values to values from step
         self.step_name.setText(step[g.M_STEP_NAME])
@@ -1662,6 +1648,24 @@ class WindowMethod(QMainWindow):
         
         # Refresh list to reset lang
         self.refresh_list()
+        
+        # Analysis tab:
+        txt(self.peak_min_lbl, l.MTH_ANLY_MIN, lang)    # Expected location groupbox
+        txt(self.peak_max_lbl, l.MTH_ANLY_MAX, lang)
+        txt(self.peak_min_unit_lbl, l.MTH_V, lang)
+        txt(self.peak_max_unit_lbl, l.MTH_V, lang)
+        txt(self.g_peak, l.MTH_GBOX_PEAK, lang)
+        
+        txt(self.sg_window_lbl, l.MTH_SAVGOL_LEN, lang) # Savitzky-Golay smoothing
+        txt(self.sg_order_lbl, l.MTH_SAVGOL_ORDER, lang)
+        txt(self.g_sg, l.MTH_SAVGOL_TTL, lang)
+        
+        txt(self.lp_order_lbl, l.MTH_LP_ORDER, lang)
+        txt(self.lp_freq_lbl, l.MTH_LP_FREQ, lang)
+        txt(self.g_lp, l.MTH_LP_TTL, lang)
+        
+        
+        
         
     def closeEvent(self, event):
         if not self.saved:
