@@ -17,6 +17,8 @@ from PyQt6.QtWidgets import (
     QLabel,
     QMenu,
     QPushButton,
+    QCheckBox,
+    QComboBox,
     QMessageBox,
     QScrollArea,
     QFrame,
@@ -203,21 +205,39 @@ def txt(obj, strings_dict=None, lang=None, s=None):
     """Takes in a PyQt object (QLabel, QAction, etc.) that has a setText() method.
     sets the text of the object to the provided text in the provided language"""
     
-    if strings_dict and lang:
-        s = get_text(strings_dict, lang)
     
+    
+    '''print(obj)
+    if strings_dict and lang:
+        s = get_text(strings_dict, lang)    
+    print('a')'''  
+    if not strings_dict:
+        return
+    if not lang:
+        return
+        
     t = str(type(obj))
     objs_w_set_text = (str(type(QLabel())), 
                        str(type(QAction())), 
-                       str(type(QPushButton())))
+                       str(type(QPushButton())),
+                       str(type(QCheckBox())))
     objs_w_set_title = (str(type(QMenu())),
                         str(type(QGroupBox())))
-    
-    if s:
-        if t in objs_w_set_text:
-            obj.setText(s)
-        elif t in objs_w_set_title:     
-            obj.setTitle(s)             
+    objs_w_items = (str(type(QComboBox())))
+
+        
+    if t in objs_w_set_text:
+        s = get_text(strings_dict, lang)  
+        if s: obj.setText(s)
+    elif t in objs_w_set_title:
+        s = get_text(strings_dict, lang)
+        if s: obj.setTitle(s)    
+    elif t in objs_w_items:
+        for i in range(0, obj.count()):
+            data = obj.itemData(i)
+            s = get_text(strings_dict[data], lang)
+            if s:
+                obj.setItemText(i, s)
                                     
                                     
                                    

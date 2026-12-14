@@ -159,7 +159,7 @@ class WindowMethod(QMainWindow):
         self.gRelay.setLayout(self.vRelay)
 
         # Graph stuff
-        self.hide_plot_lbls = QCheckBox('Hide plot labels')
+        self.hide_plot_lbls = QCheckBox('')
         self.hide_plot_lbls.stateChanged.connect(self.refresh_graph)
         self.graph = MethodPlot(self)
         graph_area = QScrollArea()
@@ -318,59 +318,58 @@ class WindowMethod(QMainWindow):
             #################################
             
             # Step-specific inputs
-            step_name_lbl = QLabel('Step name')
+            self.step_name_lbl = QLabel('')
             self.step_name = QLineEdit()
             self.step_name.setMaxLength(24)
 
-            data_collect_lbl = QLabel('On this step collect:')
+            self.data_collect_lbl = QLabel('')
             self.data_collect = QComboBox()
-            self.data_collect.addItem('None', g.M_DATA_NONE)
-            self.data_collect.addItem('Data', g.M_DATA_SIGNAL)
-            self.data_collect.addItem('Background', g.M_DATA_BACKGROUND)
+            self.data_collect.addItem('', g.M_DATA_NONE)
+            self.data_collect.addItem('', g.M_DATA_SIGNAL)
+            self.data_collect.addItem('', g.M_DATA_BACKGROUND)
             
-            step_type_lbl = QLabel('Step type')
+            self.step_type_lbl = QLabel('')
             self.step_type = QComboBox()                                        # Create dropdown menu
-            self.step_type.setPlaceholderText('Select...')                      # Add placeholder text for when nothing is selected
-            for sp_type in g.M_TYPES:                                          # Loop thru types (defined in globals)
-                self.step_type.addItem(l.sp_types[sp_type][g.L])                # Add each type to the dropdown menu
+            for datum in g.M_TYPES:                                             # Loop thru types (defined in globals)
+                self.step_type.addItem('', datum)                               # Create item for each type in combobox
             self.step_type.currentIndexChanged.connect(self.step_type_changed)  # Each time the dropdown selection is changed, connect to fn
 
-            self.but_add_step = QPushButton(l.sp_add_btn[g.L])
+            self.but_add_step = QPushButton('')
             self.but_add_step.clicked.connect(self.add_step)
 
             # Set up type-specific parameters if the user selects CONSTANT VOLTAGE'
-            const_v_lbl = QLabel('Voltage [V]')
+            self.const_v_lbl = QLabel('')
             self.const_v = QDoubleSpinBox()
             self.const_v.setMinimum(g.M_V_MIN)
-            const_t_lbl = QLabel('Duration [s]')
+            self.const_t_lbl = QLabel('')
             const_t = QDoubleSpinBox()
             const_t.setMaximum(g.M_T_MAX)
             
             v_const = QVBoxLayout()
-            v_const.addLayout(horizontalize([const_v_lbl, self.const_v]))
-            v_const.addLayout(horizontalize([const_t_lbl, const_t]))
+            v_const.addLayout(horizontalize([self.const_v_lbl, self.const_v]))
+            v_const.addLayout(horizontalize([self.const_t_lbl, const_t]))
             v_const.addStretch()
             w_const = QWidget()
             w_const.setLayout(v_const)
 
             # Set up type-specific parameters if the user selects RAMP 
-            ramp_v_start_lbl = QLabel('Start voltage [V]')
+            self.ramp_v_start_lbl = QLabel('')
             self.ramp_v_start = QDoubleSpinBox()
             self.ramp_v_start.setMinimum(g.M_V_MIN)
-            ramp_v_end_lbl = QLabel('End voltage [V]')
+            self.ramp_v_end_lbl = QLabel('')
             self.ramp_v_end = QDoubleSpinBox()
             self.ramp_v_end.setMinimum(g.M_V_MIN)
 
-            ramp_scan_rate_lbl = QLabel('Scan rate [V/s]')
+            self.ramp_scan_rate_lbl = QLabel('')
             self.ramp_scan_rate = QDoubleSpinBox()
             self.ramp_scan_rate.setMaximum(g.M_SCAN_RATE_MAX)
             ramp_t = QDoubleSpinBox()
             ramp_t.setDecimals(12)
             
             v_ramp = QVBoxLayout()
-            v_ramp.addLayout(horizontalize([ramp_v_start_lbl, self.ramp_v_start]))
-            v_ramp.addLayout(horizontalize([ramp_v_end_lbl, self.ramp_v_end]))
-            v_ramp.addLayout(horizontalize([ramp_scan_rate_lbl, self.ramp_scan_rate]))
+            v_ramp.addLayout(horizontalize([self.ramp_v_start_lbl, self.ramp_v_start]))
+            v_ramp.addLayout(horizontalize([self.ramp_v_end_lbl, self.ramp_v_end]))
+            v_ramp.addLayout(horizontalize([self.ramp_scan_rate_lbl, self.ramp_scan_rate]))
             v_ramp.addStretch()
             w_ramp = QWidget()
             w_ramp.setLayout(v_ramp)
@@ -390,9 +389,9 @@ class WindowMethod(QMainWindow):
 
             # Set up the group box where user enters step information
             v2a = QVBoxLayout()
-            v2a.addLayout(horizontalize([data_collect_lbl,self.data_collect]))
+            v2a.addLayout(horizontalize([self.data_collect_lbl,self.data_collect]))
             v2a.addWidget(QHLine())
-            v2a.addLayout(horizontalize([step_type_lbl,self.step_type]))
+            v2a.addLayout(horizontalize([self.step_type_lbl,self.step_type]))
             v2a.addLayout(self.s_type)
 
             v2b = QVBoxLayout()
@@ -404,11 +403,11 @@ class WindowMethod(QMainWindow):
             hstep.addLayout(v2b)
 
             v2 = QVBoxLayout()
-            v2.addLayout(horizontalize([step_name_lbl,self.step_name]))
+            v2.addLayout(horizontalize([self.step_name_lbl,self.step_name]))
             v2.addLayout(hstep)
             v2.addWidget(self.but_add_step)
 
-            self.g_step = QGroupBox(l.sp_add_step[g.L])
+            self.g_step = QGroupBox('')
             self.g_step.setObjectName('add-edit-step')
             self.g_step.setLayout(v2)           
             #policy = self.g_step.sizePolicy()      # get existing size policy of g_step
@@ -416,36 +415,34 @@ class WindowMethod(QMainWindow):
             #self.g_step.setSizePolicy(policy)      # set g_step's size policy to the modified version.
 
             # Buttons to manipulate steps
-            but_up = QPushButton()
-            but_down = QPushButton()
+            self.but_up = QPushButton()
+            self.but_down = QPushButton()
             self.but_add = QPushButton()
             self.but_edit = QPushButton()
-            but_dup = QPushButton()
-            but_del = QPushButton()
-            but_up.setIcon(QIcon(g.ICON_UP))
-            but_down.setIcon(QIcon(g.ICON_DOWN))
+            self.but_dup = QPushButton()
+            self.but_del = QPushButton()
+            self.but_up.setIcon(QIcon(g.ICON_UP))
+            self.but_down.setIcon(QIcon(g.ICON_DOWN))
             self.but_add.setIcon(QIcon(g.ICON_PLUS))
             self.but_edit.setIcon(QIcon(g.ICON_EDIT))
-            but_dup.setIcon(QIcon(g.ICON_DUP))
-            but_del.setIcon(QIcon(g.ICON_TRASH))
-            but_up.setToolTip('Raise')
-            but_down.setToolTip('Lower')
-            self.but_add.setToolTip('Add new step')
-            self.but_edit.setToolTip('Edit step')
-            but_dup.setToolTip('Duplicate step(s)')
-            but_del.setToolTip('Delete step(s)')
-            but_up.clicked.connect(self.row_move_up)
-            but_down.clicked.connect(self.row_move_down)
+            self.but_dup.setIcon(QIcon(g.ICON_DUP))
+            self.but_del.setIcon(QIcon(g.ICON_TRASH))
+            self.but_up.setToolTip('Raise')
+            self.but_down.setToolTip('Lower')
+            self.but_dup.setToolTip('Duplicate step(s)')
+            self.but_del.setToolTip('Delete step(s)')
+            self.but_up.clicked.connect(self.row_move_up)
+            self.but_down.clicked.connect(self.row_move_down)
             self.but_add.clicked.connect(self.add_new_step)
             self.but_edit.clicked.connect(self.edit_step)
-            but_dup.clicked.connect(self.row_duplicate)
-            but_del.clicked.connect(self.row_delete)
+            self.but_dup.clicked.connect(self.row_duplicate)
+            self.but_del.clicked.connect(self.row_delete)
             self.but_add.setObjectName('ov-btn-add')
 
             # Create lists of buttons for managing enabled/greyed-out status
             self.buts_one_selected = [self.but_edit]
-            self.buts_mult_selected = [but_up, but_down, but_dup, but_del]
-            self.buts_inactive_while_editing = [self.but_add, but_up, but_down, but_dup, but_del]
+            self.buts_mult_selected = [self.but_up, self.but_down, self.but_dup, self.but_del]
+            self.buts_inactive_while_editing = [self.but_add, self.but_up, self.but_down, self.but_dup, self.but_del]
             self.buts_inactive_while_adding = [self.but_edit]
 
             vleft = QVBoxLayout()
@@ -454,8 +451,8 @@ class WindowMethod(QMainWindow):
             vleft.addStretch()
             vleft.addWidget(self.g_step)
             vleft.addWidget(self.profile_chart)
-            vleft.addLayout(horizontalize([but_up, but_down]))
-            vleft.addLayout(horizontalize([self.but_add, self.but_edit, but_dup, but_del]))
+            vleft.addLayout(horizontalize([self.but_up, self.but_down]))
+            vleft.addLayout(horizontalize([self.but_add, self.but_edit, self.but_dup, self.but_del]))
 
         else:                                               # if neither NEW nor EDIT modes 
             vleft = QVBoxLayout()
@@ -493,15 +490,15 @@ class WindowMethod(QMainWindow):
         #wConfig = QWidget()
         #wConfig.setLayout(hConfig)
         
-        tab_layout = QTabWidget()
-        tab_layout.setTabPosition(QTabWidget.TabPosition.North)
-        tab_layout.addTab(wConfig, 'Configuration')
-        tab_layout.addTab(wAnalysis, 'Analysis')
-        tab_layout.addTab(wCalc, 'Calculation')
+        self.wTab = QTabWidget()
+        self.wTab.setTabPosition(QTabWidget.TabPosition.North)
+        self.wTab.addTab(wConfig, '')
+        self.wTab.addTab(wAnalysis, '')
+        self.wTab.addTab(wCalc, '')
 
         v1 = QVBoxLayout()
         v1.addWidget(self.name)
-        v1.addWidget(tab_layout)
+        v1.addWidget(self.wTab)
         w = QWidget()
         w.setLayout(v1)
 
@@ -530,8 +527,11 @@ class WindowMethod(QMainWindow):
 
     def init_step_form_values(self):
         #Reset title
-        self.g_step.setTitle(l.sp_add_step[g.L])
-        self.but_add_step.setText(l.sp_add_btn[g.L])
+        lang = get_lang(self)
+        txt(self.g_step, l.MTH_BTN_ADD, lang)
+        txt(self.but_add_step, l.MTH_STEP_BTN_ADD, lang)
+
+        #self.but_add_step.setText(l.sp_add_btn[g.L])
        
         # Reset all values common to all runs
         self.step_name.setText('')
@@ -764,11 +764,12 @@ class WindowMethod(QMainWindow):
         self.refresh_relays()  
 
     def relay_edited(self, i):
+        lang = get_lang(self)
         self.saved = False
         txt = self.vRelay.children()[i].itemAt(1).widget().text()
         self.relays[i] = txt
         if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
-            self.vStepRelays.itemAt(i).widget().setText(txt+' on during step?')
+            self.vStepRelays.itemAt(i).widget().setText(get_text(l.MTH_STEP_RELAY_0, lang)+txt+get_text(l.MTH_STEP_RELAY_1, lang))
         self.refresh_list()    
 
 
@@ -836,12 +837,9 @@ class WindowMethod(QMainWindow):
 
             for i, relay in enumerate(self.relays):
                 fill = get_relay_text(self, relay, i)                         # Get the value for the textbox
-                step_chk = QCheckBox(fill+' on during step?')           # Add a checkbox to the "Add/Edit Step" pane for this relay
+                step_chk = QCheckBox(get_text(l.MTH_STEP_RELAY_0, lang)+fill+get_text(l.MTH_STEP_RELAY_1, lang))           # Add a checkbox to the "Add/Edit Step" pane for this relay
                 self.vStepRelays.insertWidget(self.vStepRelays.count()-1, step_chk)
-                
-                
-            
-
+        
         self.refresh_list()             # refresh steps pane (as it contains references to releays)
 
         
@@ -857,11 +855,14 @@ class WindowMethod(QMainWindow):
 
     
     def set_step_values_for_editing(self, step):
+        lang = get_lang(self)
         self.init_step_form_values()                     # initialize all form values
         
         # Modify title and button text
-        self.g_step.setTitle(l.sp_edit_step[g.L])
-        self.but_add_step.setText(l.sp_edit_btn[g.L])
+        #self.g_step.setTitle(l.sp_edit_step[g.L])
+        txt(self.g_step, l.MTH_BTN_EDIT, lang)
+        txt(self.but_add_step, l.MTH_STEP_BTN_EDIT, lang)
+        #self.but_add_step.setText(l.sp_edit_btn[g.L])
         
         # Set top values to values from step
         self.step_name.setText(step[g.M_STEP_NAME])
@@ -925,6 +926,7 @@ class WindowMethod(QMainWindow):
             return'''
 
     def update_buttons(self):
+        lang = get_lang(self)
         yes = []
         no = []
         if self.editing:
@@ -947,67 +949,51 @@ class WindowMethod(QMainWindow):
 
 
     def build_new_list(self):
-
-        #print(self.steps)
+        lang = get_lang(self)
 
         grid = QGridLayout()
         grid.setHorizontalSpacing(0)
         grid.setVerticalSpacing(0)
 
-        
         for i, step in enumerate(self.steps):
             #### TO ADD MORE WIDGETS TO THIS LAYOUT, DEFINE THEM HERE
             step_type = step[g.M_TYPE]
             w_name = QLabel(step[g.M_STEP_NAME])
-            
             
             w_volt = QLabel()
             w_t = QLabel()
             t = step[g.M_T]
             
             if step_type == g.M_CONSTANT:
-                w_volt = QLabel('const: '+str(step[g.M_CONST_V])+'V')
-                w_t = QLabel(str(t)+'s')
+                w_volt = QLabel(get_text(l.MTH_DISP_CONST, lang)+str(step[g.M_CONST_V])+get_text(l.MTH_V, lang))
+                w_t = QLabel(str(t)+get_text(l.MTH_S, lang))
             elif step_type == g.M_RAMP:
                 v0 = step[g.M_RAMP_V1]
                 vf = step[g.M_RAMP_V2]
                 sr = self.ramp_duration_to_scan_rate(v0, vf, t)
-                w_volt.setText('ramp: '+str(v0)+'V'+' --> '+str(vf)+'V')
-                w_t = QLabel(str(sr)+'V/s')
+                w_volt.setText(get_text(l.MTH_DISP_CONST, lang)+str(v0)+get_text(l.MTH_V, lang)+' --> '+str(vf)+get_text(l.MTH_V, lang))
+                w_t = QLabel(str(sr)+get_text(l.MTH_V_S, lang))
 
             
             ws_relay = []
             for j,relay in enumerate(self.relays):
                 w = QLabel()
                 name = get_relay_text(self, relay, j)
-                w.setToolTip(name+' OFF')
+                w.setToolTip(name+get_text(l.MTH_DISP_RELAY_OFF, lang))
                 if j in step[g.M_RELAYS_ON]:
                     w.setPixmap(QPixmap(g.ICON_RELAY[j]))
-                    w.setToolTip(name+' ON')
+                    w.setToolTip(name+get_text(l.MTH_DISP_RELAY_ON, lang))
                 ws_relay.append(w)
 
-            '''w_stir = QLabel()
-            w_stir.setToolTip('Stirrer OFF')
-            if step[g.M_STIR]:
-                w_stir.setPixmap(QPixmap(g.ICON_STIR))
-                w_stir.setToolTip('Stirrer ON')
-
-            w_vib = QLabel()
-            w_vib.setToolTip('Vibrator OFF')
-            if step[g.M_VIBRATE]:
-                w_vib.setPixmap(QPixmap(g.ICON_VIB))
-                w_vib.setToolTip('Vibrator ON')'''
-
             w_collect = QLabel()
-            w_collect.setToolTip('Data collection OFF')
+            w_collect.setToolTip(get_text(l.MTH_DISP_DATA_OFF, lang))
             if step[g.M_DATA_COLLECT]==g.M_DATA_SIGNAL:
                 w_collect.setPixmap(QPixmap(g.ICON_MEASURE))
-                w_collect.setToolTip('Collecting SIGNAL')
+                w_collect.setToolTip(get_text(l.MTH_DISP_SIGNAL, lang))
             elif step[g.M_DATA_COLLECT]==g.M_DATA_BACKGROUND:
                 w_collect.setPixmap(QPixmap(g.ICON_BACKGROUND))
-                w_collect.setToolTip('Collecting BACKGROUND')
+                w_collect.setToolTip(get_text(l.MTH_DISP_BACKGROUND, lang))
             
-            '''ws = [w_name, w_volt, w_t, w_stir, w_vib, w_collect]'''
             ws = [w_name, w_volt, w_t] + ws_relay + [w_collect]
             ####### THEN ADD THEM TO THE ws LIST. THATS IT YAYYYYY 
 
@@ -1140,7 +1126,7 @@ class WindowMethod(QMainWindow):
         self.editing = True
         self.update_buttons()
         self.but_edit.setIcon(QIcon(g.ICON_X))
-        self.but_edit.setToolTip('Cancel')
+        self.setTT_cancel(self.but_edit)#.setToolTip('Cancel')
         step = self.steps[self.selected[0]]
         self.set_step_values_for_editing(step)
         self.g_step.show()
@@ -1148,7 +1134,7 @@ class WindowMethod(QMainWindow):
 
     def hide_edit_step(self):
         self.but_edit.setIcon(QIcon(g.ICON_EDIT))
-        self.but_edit.setToolTip('Cancel')
+        self.setTT_edit(self.but_edit)#.setToolTip('Edit step')
         self.g_step.hide()                              # hide the add/edit step pane
         self.init_step_form_values()                     # and wipe the form 
         self.editing = False
@@ -1203,18 +1189,30 @@ class WindowMethod(QMainWindow):
         self.update_buttons()
         self.g_step.show()
         self.but_add.setIcon(QIcon(g.ICON_X))
-        self.but_add.setToolTip('Cancel')
+        self.setTT_cancel(self.but_add)#.setToolTip('Cancel')
 
     def hide_new_step_pane(self):
         self.g_step.hide()                              # hide the pane
         self.but_add.setIcon(QIcon(g.ICON_PLUS))    # make sure the add icon is a + (instead of an x) 
         self.but_edit.setIcon(QIcon(g.ICON_EDIT))    # make sure the add icon is a + (instead of an x)
-        self.but_add.setToolTip('Add new step')
+        self.setTT_add(self.but_add)#.setToolTip('Add new step')
+        self.setTT_edit(self.but_edit)#.setToolTip('Edit step')
         self.adding = False
         self.editing = False
         self.init_step_form_values()                     # and wipe the form
         self.update_buttons()
         
+    def setTT_cancel(self, but):
+        lang = get_lang(self)
+        but.setToolTip(get_text(l.MTH_BTN_CANCEL, lang))
+    
+    def setTT_add(self, but):
+        lang = get_lang(self)
+        but.setToolTip(get_text(l.MTH_BTN_ADD, lang))
+        
+    def setTT_edit(self, but):
+        lang = get_lang(self)
+        but.setToolTip(get_text(l.MTH_BTN_EDIT, lang))
 
     def add_step(self):
         
@@ -1624,6 +1622,10 @@ class WindowMethod(QMainWindow):
         # Method name
         self.name.setPlaceholderText(get_text(l.MTH_NAME, lang))
         
+        # Tab names
+        for i in range(0, self.wTab.count()):
+            self.wTab.setTabText(i, get_text(l.MTH_TABS[i], lang))
+        
         # Group: Method parameters
         txt(self.g1, l.MTH_G_MPARAMS, lang)
         txt(self.dt_lbl_0, l.MTH_PARAM_DT_0, lang)                      # Sample frequency
@@ -1633,9 +1635,33 @@ class WindowMethod(QMainWindow):
         
         # Group: External devices
         txt(self.gRelay, l.MTH_G_EXTDEV, lang)
-        self.refresh_relays()                   # Update lang stuff in ext devices groupbox
+        self.refresh_relays()                   # Update lang stuff in ext devices groupbox and graph
         
-        # Set text here
+        # Text under graph
+        txt(self.hide_plot_lbls, l.MTH_HIDE_LBLS, lang)
+        
+        # Add/edit step
+        self.hide_new_step_pane()   #Hide this pane (loses changes, sorry!) to reset text upon reopen
+        txt(self.step_name_lbl, l.MTH_STEP_NAME, lang)
+        txt(self.data_collect_lbl, l.MTH_STEP_COLLECT, lang)
+        txt(self.data_collect, l.MTH_STEP_COLLECT_TYPES, lang)          # Fill collection type dropdown`
+        txt(self.step_type_lbl, l.MTH_STEP_TYPE, lang)
+        self.step_type.setPlaceholderText(get_text(l.RCF_SLCT, lang))
+        txt(self.step_type, l.MTH_STEP_TYPES, lang)                     # Fill step type dropdown
+        txt(self.const_v_lbl, l.MTH_STEP_CONST_V, lang)
+        txt(self.const_t_lbl, l.MTH_STEP_CONST_T, lang)
+        txt(self.ramp_v_start_lbl, l.MTH_STEP_RAMP_V0, lang)
+        txt(self.ramp_v_end_lbl, l.MTH_STEP_RAMP_V1, lang)
+        txt(self.ramp_scan_rate_lbl, l.MTH_STEP_RAMP_SCANRATE, lang)   
+
+        # Configuration button tooltips
+        self.but_up.setToolTip(get_text(l.TT_UP, lang))
+        self.but_down.setToolTip(get_text(l.TT_DOWN, lang))
+        self.but_dup.setToolTip(get_text(l.TT_DUP, lang))
+        self.but_del.setToolTip(get_text(l.TT_DEL, lang))
+        
+        # Refresh list to reset lang
+        self.refresh_list()
         
     def closeEvent(self, event):
         if not self.saved:

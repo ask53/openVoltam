@@ -95,6 +95,10 @@ TT_DUP = {'eng': 'Duplicate',
           'esp': 'Duplicar'}
 TT_DEL = {'eng': 'Delete',
           'esp': 'Borrar'}
+TT_UP = {'eng': 'Raise',
+         'esp': 'Subir'}
+TT_DOWN = {'eng': 'Lower',
+           'esp': 'Bajar'}
 
 
 #################################
@@ -792,20 +796,22 @@ MTH_HEAD_MODIFY = {'eng': 'Modify method',
 MTH_NAME = {'eng': 'Method name',
             'esp': 'Nombrar el método'}
             
-# Method plot
-MTH_V = {'eng': 'V',
-         'esp': 'V'}
-MTH_GRAPH_TTL = {'eng': 'Applied voltage [V] vs. time [s]',
-                 'esp': 'Voltaje [V] aplicado vs. tiempo [s]'}
-MTH_GRAPH_DATA = {'eng': 'data',
-                  'esp': 'señal'}
-MTH_GRAPH_BACK = {'eng': 'background',
-                  'esp': 'fondo'}
-            
 # Save buttons
 
 
+
+
+
 # Tab names
+MTH_TABS = [{'eng': 'Configuration',
+             'esp': 'Configuración'},
+            {'eng': 'Analysis',
+             'esp': 'Análisis'},
+            {'eng': 'Calculation',
+             'esp': 'Cálculos'}]
+
+
+
 
 #########################
 #   TAB: Configuration  #
@@ -831,13 +837,92 @@ MTH_EXTDEV_ADD = {'eng': 'Add external device',
                   'esp': 'Dispositivo externo nuevo'}
 MTH_EXTDEV_PLACEHOLDER = {'eng': 'device ',
                           'esp': 'dispositivo '}
-                      
+                                                    
+# Method plot
+MTH_V = {'eng': 'V',        # Abbreviation for voltage
+         'esp': 'V'}
+MTH_S = {'eng': 's',        # Abbreviation for seconds
+         'esp': 's'}
+MTH_V_S = {'eng': 'V/s',    #Abbreviation for volts / second           
+           'esp': 'V/s'}         
+MTH_GRAPH_TTL = {'eng': 'Applied voltage [V] vs. time [s]',
+                 'esp': 'Voltaje [V] aplicado vs. tiempo [s]'}
+MTH_GRAPH_DATA = {'eng': 'data',
+                  'esp': 'señal'}
+MTH_GRAPH_BACK = {'eng': 'background',
+                  'esp': 'fondo'}
+
+# Hide plot labels
+MTH_HIDE_LBLS = {'eng': 'Hide plot labels',
+                 'esp': 'Esconder etiquetas del gráfico'}    
 
 # GROUP: Add/edit step
-
+MTH_STEP_ADD_TTL = {'eng': 'Add step',              # Groupbox title, add
+                    'esp': 'Etapa nueva'}
+MTH_STEP_EDIT_TTL = {'eng': 'Edit step',            # Groupbox title, edit
+                     'esp': 'Modificar etapa'}
+MTH_STEP_NAME = {'eng': 'Step name',
+                 'esp': 'Nombre de la etapa'}
+MTH_STEP_COLLECT = {'eng': 'On this step collect:',
+                    'esp': 'En esta etapa recolecta:'}
+MTH_STEP_COLLECT_TYPES = {
+    g.M_DATA_NONE: {'eng': 'None',
+                    'esp': 'Nada'},
+    g.M_DATA_SIGNAL: {'eng': 'Data',
+                      'esp': 'Señal'},
+    g.M_DATA_BACKGROUND: {'eng': 'Background',
+                          'esp': 'Fondo'}}
+MTH_STEP_BTN_ADD = {'eng': 'Add',                   # Apply button, add
+                    'esp': 'Agregar'}
+MTH_STEP_BTN_EDIT = {'eng': 'Apply edits',          # Apply button, edit
+                     'esp': 'Aplicar cambios'}
+MTH_STEP_TYPE = {'eng': 'Step type',
+                 'esp': 'Tipo de etapa'}
+MTH_STEP_TYPES = {
+    g.M_CONSTANT: {'eng': 'Voltage: constant',
+                    'esp': 'Voltaje: fijo'},
+    g.M_RAMP: {'eng': 'Voltage: ramp',
+                'esp': 'Voltaje: rampa'}}
+MTH_STEP_CONST_V = {'eng': 'Voltage [V]',
+                    'esp': 'Voltaje [V]'}
+MTH_STEP_CONST_T = {'eng': 'Duration [s]',
+                    'esp': 'Duración [s]'}
+MTH_STEP_RAMP_V0 = {'eng': 'Start voltage [V]',
+                    'esp': 'Voltaje inicial [V]'}
+MTH_STEP_RAMP_V1 = {'eng': 'End voltage [V]',
+                    'esp': 'Voltaje final [V]'}
+MTH_STEP_RAMP_SCANRATE = {'eng': 'Scan rate [V/s]',
+                          'esp': 'Tasa de la rampa [V/s]'}
+MTH_STEP_RELAY_0 = {'eng': '',
+                    'esp': '¿'}
+MTH_STEP_RELAY_1 = {'eng': ' on during step?',
+                    'esp': ' en marcha durante etapa?'}
+               
 # GROUP: Display chart
+MTH_DISP_CONST = {'eng': 'const: ',
+                  'esp': 'fijo: '}
+MTH_DISP_RAMP = {'eng': 'ramp: ',
+                  'esp': 'rampa: '}    
+MTH_DISP_RELAY_OFF = {'eng': ' OFF',          
+                      'esp': ' APAGAD@'}
+MTH_DISP_RELAY_ON = {'eng': ' ON',
+                     'esp': ' EN MARCHA'}
+MTH_DISP_DATA_OFF = {'eng': 'Data collection OFF',
+                     'esp': 'No se recolecta nada'}
+MTH_DISP_SIGNAL= {'eng': 'Collecting SIGNAL',
+                  'esp': 'Se recolecta LA SEÑAL'}
+MTH_DISP_BACKGROUND = {'eng': 'Collecting BACKGROUND',
+                       'esp': 'Se recolecta LA BASE'}                     
 
-# GROUP: Chart buttons
+
+# GROUP: Chart buttons (see Tooltip section for rest)
+
+MTH_BTN_ADD = {'eng': 'Add new step',
+               'esp': 'Agregar etapa nueva'}
+MTH_BTN_EDIT = {'eng': 'Edit step',
+                'esp': 'Modificar etapa'}
+MTH_BTN_CANCEL = DIALOG_DISC_BUT_CNCL   
+
 
 
 #########################
