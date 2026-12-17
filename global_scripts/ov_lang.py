@@ -72,8 +72,8 @@ SB_SAVE_RC_ERRR = {'eng': 'ERROR: Run config save could not complete',
 # Process general
 SB_GNRL_GOOD = {'eng': 'Complete',
                 'esp': 'Completado'}
-SB_GNRL_EROR = {'eng': 'ERROR, operation did not complete',
-                'esp': 'FALLO, la operación no se logró'}
+SB_GNRL_EROR = {'eng': 'ERROR: operation did not complete',
+                'esp': 'FALLO: la operación no se logró'}
                 
 #################################
 #                               #           
@@ -87,6 +87,8 @@ SAVE_AS = {'eng': 'Save as',
            'esp': 'Guardar como'}
 EDIT = {'eng': 'Edit',
        'esp': 'Editar'}
+CANCEL = {'eng': 'Cancel',
+          'esp': 'Cancelar'}
 TT_NEW = {'eng': 'New',
           'esp': 'Nuevo'}
 TT_EDT = {'eng': 'Edit',
@@ -110,6 +112,10 @@ TT_DOWN = {'eng': 'Lower',
 # Popup dialog: Alert!
 DIALOG_ALERT_TTL = {'eng': 'Alert!',
                     'esp': '¡Alerta!'}
+                    
+# Popup dialog: Error!
+DIALOG_ERROR_TTL = {'eng': 'Error!',
+                    'esp': '¡Fallo!'}
 
 # Popup dialog: Close without saving? 
 DIALOG_DISC_TTL = {'eng': 'Discard changes?',
@@ -144,8 +150,25 @@ DIALOG_CONFIRM = {'eng': 'Confirm',
                   'esp': 'Confirmar'}
 DIALOG_OK = {'eng': 'Ok',
              'esp': 'Aceptar'}
-
-
+             
+# Dialogs for taking action that requires erasing analyses
+DIALOG_DEL_ANLYS_OK = {'eng': 'Continue (and delete analyses)',
+                       'esp': 'Continuar (y borrar los análisis)'}                       
+DIALOG_DEL_ANLYS_TTL = {'eng': 'Erase analyses?',
+                        'esp': '¿Borrar los analisis?'}
+DIALOG_DEL_ANLYS_1 = {'eng': 'This action changes settings that are used in analyses.\nTo continue with this action requires erasing analyses for the following reps:',
+                      'esp': 'Esto cambiará ajustes que se usan en los analisis.\nPara continuar, se requiere que se borre los analisis de las mediciones a continuación:'}
+DIALOG_DEL_ANLYS_2 = {'eng': '\nWould you like to continue?',
+                      'esp': '\n¿Quiere continuar?'}                      
+                        
+# Dialogs for taking action that requires archiving calculations
+DIALOG_ARCH_CLCS_TTL = {'eng': 'Archive check',
+                        'esp': '¿Archivar?'}
+DIALOG_ARCH_CLCS_OK = {'eng': 'Continue (and archive calculations)',
+                       'esp': 'Continuar (y archivar los cálculos)'}
+DIALOG_ARCH_CLCS_1 = {'eng': 'This action modifies replicates that are used in calculations.\nTo continue with this action requires archiving the following calculations:',
+                      'esp': 'Esto cambiará mediciones que se usan en cálculos.\nPara continuar,se archivarán los cálculos a continuación:'}
+DIALOG_ARCH_CLCS_2 = DIALOG_DEL_ANLYS_2
 
 
 #################################
@@ -680,6 +703,8 @@ CLC_RGT_CPY = {'eng': "[COPY of calculation for sample: '",
                'esp': "[COPIA DE cálculo para la muestra: '"}
 CLC_RGT_CPY_END = {'eng': "']",
                    'esp': "']"}
+CLC_CALC_PREFIX = {'eng': 'calc-',
+                   'esp': 'calc-'}
 
 # Description of actual result (for right pane, embed, and bottom-left results box)
 CLC_RES_ERR = {'eng': 'ERROR',
@@ -957,10 +982,68 @@ MTH_LP_TTL = {'eng': 'Use Low-pass Butterworth smoothing',
 #   TAB: Calculation    #
 #########################
 
-#########################
-#Method builder dialogs #
-#########################
+MTH_CALC_UNIT = {'eng': 'Unit',
+                 'esp': 'Unidad'}
+MTH_CALC_CONF = {'eng': 'Confidence level',
+                 'esp': 'Nivel de confianza'} 
+MTH_CALC_DL_BASE = {'eng': 'Detection limit',
+                    'esp': 'Límite de medición'}
 
+#################################
+#   Method builder Validation   #
+#################################
+
+# Add/edit step validation
+MTH_DLG_STEP_ERR_TYP = {'eng': 'Please select a type of run',
+                        'esp': 'Favor de seleccionar un tipo de paso'}
+MTH_DLG_STEP_ERR_DUR = {'eng': 'Please set a duration longer than 0 for this step',
+                        'esp': 'Favor de fijar una duración más que 0.'}
+MTH_DLG_STEP_ERR_CONSTRAMP = {'eng': 'The endpoints of this ramp have the same value, if this is what you want, please consider a constant volutage. Otherwise...typo?',
+                              'esp': 'Los límites de la rampa tienen el mismo valor, si es lo que quiera, favor de usar un voltaje constante. Sino, revisa los límites.'}
+MTH_DLG_STEP_ERR_SCANRATE = {'eng': 'Please set a scan rate greater than 0.',
+                             'esp': 'Favor de fijar una tasa de la rampa más que 0.'}
+
+# Whole method validation: Configuration tab
+MTH_DLG_CALC_SETTINGS = {'eng': 'Warning: Calculation settings',
+                         'esp': '¡Aviso! Ajustes del cálculo'}
+MTH_DLG_WARN_DATA_COL = {'eng': ' Warning: Data collection',
+                         'esp': '¡Aviso! Recolección de datos'}
+MTH_DLG_ERROR_NAME = {'eng': 'Please name this method.',
+                      'esp': 'Favor de nombrar el método.'}
+MTH_DLG_ERROR_NAME_3CHR = {'eng': 'Method name must contain at least three characters.',
+                           'esp': 'El nombre del método debe contener al menos trés carácteres.'}                      
+MTH_DLG_ERROR_FREQ = {'eng': 'Please select a sample frequency greater than 0.',
+                      'esp': 'Favor de seleccionar una frecuencia positiva.'}                      
+MTH_DLG_ERROR_CURR = {'eng': 'Please select a current range.',
+                      'esp': 'Favor de seleccionar un rango del corriente.'}
+MTH_DLG_ERROR_1STEP = {'eng': 'Please add at least one step to the method.',
+                      'esp': 'Favor de agregar al menos un paso al método.'}
+MTH_DLG_ERROR_DEVNAME = {'eng': 'Please enter a device name for all external devices/relays.',
+                         'esp': 'Favor de nombrar cada dispositivo externo/relé.'}                      
+MTH_DLG_ERROR_NO_DATA = {'eng': 'This method will not collect any data.\nAre you sure you want to continue?',
+                         'esp': 'Este método no recolectará ningún dato.\n¿Quiere proceder?'}                    
+MTH_DLG_ERROR_MULT_DATA = {'eng': 'This method has multiple data collection steps.\nAre you sure you want to continue?',
+                           'esp': 'Este método tiene varios pasos que recolectan datos.\n¿Quiere proceder?'}
+MTH_DLG_ERROR_MULT_BACk = {'eng': 'This method has multiple background data collection steps.\nAre you sure you want to continue?',
+                           'esp': 'Este método tiene varios pasos de recolección del fondo.\n¿Quiere proceder?'}
+MTH_DLG_ERROR_DATA_TYPES = {'eng': 'The data and background collection steps are of different types.\nAre you sure you want to continue?',
+                      'esp': 'Los pasos de recolección de señal y fondo son de tipos distintos.\n¿Quiere proceder?'}                      
+MTH_DLG_ERROR_DATA_VALS = {'eng': 'The data and background collection steps have differnt values.\nAre you sure you want to continue?',
+                      'esp': 'Los pasos de recolección de señal y fondo tiene valores diferentes.\n¿Quiere proceder?'}                      
+
+# Whole method validation: Analysis tab
+MTH_DLG_ERROR_PEAK_LOC = {'eng': 'Please ensure that a valid range is given for peak location (Analysis tab).',
+                          'esp': 'Favor de asegurar que haya ingresado un rango válido para la ubicación del máximo (Análisis).'}                      
+MTH_DLG_ERROR_SG_WINDOW1 = {'eng': 'The Savitzky-Golay window must be smaller than ',
+                            'esp': 'La ventana de Savitzky-Golay debe ser menos que '}                      
+MTH_DLG_ERROR_SG_WINDOW2 = {'eng': ', the total number of data points collected (Analysis tab).',
+                            'esp': ', la cantidad total de datos recolectados (Análisis).'} 
+MTH_DLG_ERROR_SG_ORDER = {'eng': 'The Savitzky-Golay order must be smaller than the window size (Analysis tab).',
+                          'esp': 'La orden de Savitzky-Golay tiene que ser menos que la ventana (Análisis).'}
+      
+# Whole method validation: Calculation tab    
+MTH_DLG_ERROR_DL = {'eng': 'No detection limit has been set (Calculation tab).\nAre you sure you want to continue?',
+                    'esp': 'No se ha fijado una límite de medición (Cálculos).\n¿Quiere proceder?'}
 
 
 #################################

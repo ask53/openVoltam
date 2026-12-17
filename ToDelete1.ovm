@@ -1,0 +1,27 @@
+{
+    "name": "abc2",
+    "sample-frequency-hz": 1.0,
+    "current-range": "1uA",
+    "ext_devices": [],
+    "steps": [
+        {
+            "name": "",
+            "data-collect": "signal",
+            "relays-on": [],
+            "type": "constant",
+            "duration": 3.0,
+            "V": 2.0
+        }
+    ],
+    "unit": "mg/L",
+    "confidence-level": 0.95,
+    "expected-min-peak-voltage": 1.9,
+    "expected-max-peak-voltage": 2.1,
+    "detection-limit": 0.0,
+    "savgol-enabled": false,
+    "savgol-window": null,
+    "savgol-order": null,
+    "lowpass-enabled": false,
+    "lowpass-order": null,
+    "lowpass-freq": null
+}

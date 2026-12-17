@@ -249,6 +249,9 @@ def get_rep_num(rep_id):
 def get_run_num(run_id):
     return run_id.split(g.R_RUN_UID_PREFIX)[-1]
     
+def get_calc_num(calc_id):
+    return calc_id.split(g.C_UID_PREFIX)[-1]
+    
 
 def get_data_from_file(path):
     try:
@@ -504,7 +507,7 @@ def show_warning(title, msg):
     return False
 
 
-def check_analysis_conflict(data, reps_to_change):
+def check_analysis_conflict(win, reps_to_change):
     """ Takes in data (current data of sample) and list of reps_to_change in the form
     [(run-x1, rep-y1), (run-x2, rep-y2), ... , (run-xn, rep-xn)]. IF any of the reps that
     are being changed have any analyses, it asks the user what they would like to do
@@ -519,6 +522,9 @@ def check_analysis_conflict(data, reps_to_change):
             produced the conflict.
         List of calculations in conflict is a list of all calcs with conflicts in the form:
             [calc-id1, calc-id2, ... , calc-idn]"""
+    lang = get_lang(win)
+    data = win.parent.data
+    
     # Make list of reps that have analyses
     reps_in_conflict = []
     for rep_tuple in reps_to_change:
@@ -531,12 +537,15 @@ def check_analysis_conflict(data, reps_to_change):
         return True, []
 
     # If there IS a conflict, ask the user about it
-    title = 'Erase analyses?'
-    body = 'This action changes settings that are used in analyses.\nTo continue with this action requires erasing analyses for the following reps:'
-    for rep in reps_in_conflict:
-        body = body + '\n   - ' + str(rep[0])+', '+str(rep[1])
-    body = body + '\nWould you like to continue?'
-    resp = confirmMessageBox(title, body).exec()
+    title = get_text(l.DIALOG_DEL_ANLYS_TTL, lang)
+    body = get_text(l.DIALOG_DEL_ANLYS_1, lang)
+    for task in reps_in_conflict:
+        run_n = get_run_num(task[0])
+        rep_n = get_rep_num(task[1])
+        body = body + '\n   - ' + get_text(l.MAI_TAB_RUN_ABRV, lang)+run_n+', '+get_text(l.MAI_TAB_REP_ABRV, lang)+rep_n
+    body = body + get_text(l.DIALOG_DEL_ANLYS_2, lang)
+    ok_msg = get_text(l.DIALOG_DEL_ANLYS_OK, lang)
+    resp = confirmMessageBox(title, body, lang, ok_msg).exec()
 
     # If user says 'cancel'
     if resp == QMessageBox.StandardButton.Cancel:
@@ -546,7 +555,7 @@ def check_analysis_conflict(data, reps_to_change):
     return True, reps_in_conflict
 
 
-def check_calc_conflict(data, reps_to_change):
+def check_calc_conflict(win, reps_to_change):
     """ Takes in data (current data of sample) and list of reps_to_change in the form
     [(run-x1, rep-y1), (run-x2, rep-y2), ... , (run-xn, rep-xn)]. IF any of the reps that
     are being changed are also present in any calculations, it asks the user what they
@@ -563,6 +572,9 @@ def check_calc_conflict(data, reps_to_change):
             [calc-id1, calc-id2, ... , calc-idn]"""
     
     # Make list of active (unarchived) calcs that use the reps in reps_to_change
+    lang = get_lang(win)
+    data = win.parent.data
+    
     calcs_in_conflict = []
     for calc in data[g.S_PROCESSED]:
         if not calc[g.C_ARCHIVED]:
@@ -583,12 +595,16 @@ def check_calc_conflict(data, reps_to_change):
         return True, []
 
     # If there IS a conflict, ask the user about it
-    title = 'Archive check'
-    body = 'This action modifies replicates that are used in calculations.\nTo continue with this action requires archiving the following calculations:'
+    title = get_text(l.DIALOG_ARCH_CLCS_TTL, lang)
+    body = get_text(l.DIALOG_ARCH_CLCS_1, lang)
     for calc in calcs_in_conflict:
-        body = body + '\n   - ' + str(calc)
-    body = body + '\nWould you like to continue?'
-    resp = confirmMessageBox(title, body).exec()
+        
+        
+        calc_n = get_calc_num(calc)
+        body = body + '\n   - ' + get_text(l.CLC_CALC_PREFIX, lang)+calc_n
+    body = body + get_text(l.DIALOG_ARCH_CLCS_2, lang)
+    ok_msg = get_text(l.DIALOG_ARCH_CLCS_OK, lang)
+    resp = confirmMessageBox(title, body, lang, ok_msg).exec()
 
     # If user says 'cancel'
     if resp == QMessageBox.StandardButton.Cancel:
@@ -683,7 +699,7 @@ class saveMessageBox(QMessageBox):
         but_canc.setText(get_text(l.DIALOG_DISC_BUT_CNCL, lang))
 
 class confirmMessageBox(QMessageBox):
-    def __init__(self, title, body):
+    def __init__(self, title, body, lang, ok_txt='Ok'):
         super().__init__()
 
         #set text
@@ -692,9 +708,9 @@ class confirmMessageBox(QMessageBox):
         self.setStandardButtons(QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
 
         but_ok = self.button(QMessageBox.StandardButton.Ok)
-        but_ok.setText('Continue (and archive calculations)')
+        but_ok.setText(ok_txt)
         but_canc = self.button(QMessageBox.StandardButton.Cancel)
-        but_canc.setText(l.s_edit_cancel[g.L])
+        but_canc.setText(get_text(l.CANCEL,lang))
         
 class warningMessageBox(QMessageBox):
     def __init__(self, title, msg):

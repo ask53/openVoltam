@@ -10,7 +10,6 @@ logger.info('')
 logger.info(' ---Started---')'''
 
 import sys    
-    
 from os import getcwd
 from os.path import exists
 

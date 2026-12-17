@@ -166,10 +166,12 @@ class WindowCalculate(QMainWindow):
                 # Set text for the list label
                 s_id = calc[g.C_SAMPLE_ID]
                 s = get_sample_from_file_data(self.parent.data, s_id)
+                calc_n = get_calc_num(calc[g.R_UID_SELF])
+                calc_num_txt = get_text(l.CLC_CALC_PREFIX, lang)+calc_n
                 if self.mode == g.WIN_MODE_EMBED:
-                    txt = ''
+                    txt = calc_num_txt + '\n'
                 else:
-                    txt = s[g.SA_NAME] + '\n'
+                    txt = s[g.SA_NAME] + ' (' + calc_num_txt + ')\n'
                 if calc[g.C_ARCHIVED]: txt = get_text(l.CLC_RGT_ARC, lang)+' '+txt
                 main_result = self.format_result_as_string(calc)[0]
                 txt = txt + main_result

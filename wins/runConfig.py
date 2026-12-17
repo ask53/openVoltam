@@ -100,7 +100,7 @@ class WindowRunConfig(QMainWindow):
         self.replicates.setMaximum(g.RC_REPS_MAX)
         self.replicates.valueChanged.connect(self.reps_changed)
             
-        self.graph = MethodPlot()
+        self.graph = MethodPlot(self)
         graph_area = QScrollArea()
         graph_area.setObjectName('ov-graph-area')
         graph_area.setWidget(self.graph)

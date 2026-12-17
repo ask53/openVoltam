@@ -242,7 +242,7 @@ class WindowAnalyze(QMainWindow):
         
     def save_and_close(self):
         # 0. Check if this messes up any existing calculations
-        continue_action, calcs_to_archive = check_calc_conflict(self.parent.data, self.tasks)
+        continue_action, calcs_to_archive = check_calc_conflict(self, self.tasks)
         if not continue_action:
             return
         
