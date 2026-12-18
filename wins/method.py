@@ -1330,8 +1330,8 @@ class WindowMethod(QMainWindow):
                     return
 
             # Check calcs
-            calcs_to_update = []
-            continue_action, calcs_to_update = check_calc_conflict(self, tasks)
+            calcs_to_archive = []
+            continue_action, calcs_to_archive = check_calc_conflict(self, tasks)
             if not continue_action:
                 self.set_buttons_enabled()
                 return
@@ -1348,12 +1348,13 @@ class WindowMethod(QMainWindow):
             cb_suc = self.after_save_method_success
             cb_err = self.after_save_method_error
 
-            unit = data[g.M_UNIT]
+            '''unit = data[g.M_UNIT]
             dl = data[g.M_DETECTION_LIMIT]
             conf = data[g.M_CONF] 
+            '''
 
             cb_analysis = partial(self.parent.start_async_save, g.SAVE_TYPE_ANALYSES_DEL, [analyses_to_delete], cb_suc, cb_err)     # Callback to delete analyses after method is saved
-            cb_calcs = partial(self.parent.start_async_save, g.SAVE_TYPE_CALCS_FROM_METHOD, [unit, dl, conf, calcs_to_update], cb_analysis, cb_err)
+            cb_calcs = partial(self.parent.start_async_save, g.SAVE_TYPE_CALCS_ARCHIVE, [True, calcs_to_archive], cb_analysis, cb_err)
             
             self.parent.start_async_save(g.SAVE_TYPE_METHOD_MOD, [self.method_id, data], onSuccess=cb_calcs, onError=cb_err)
 
@@ -1696,13 +1697,11 @@ class WindowMethod(QMainWindow):
                 if w:
                     wid_sa = sa.width()
                     wid_win = self.width()
-                    sa_border_wid = 2
-                    wid = wid_sa - sa_border_wid                  #   match our width to the qscrollarea width (minus any border width)
+                    sa_border_wid = 1*2                 # accounts for border on left and right!
+                    wid = wid_sa - sa_border_wid        # match our width to the qscrollarea width (minus any border width)
                     sbar = sa.verticalScrollBar()
                     if sbar.isVisible():                # if the scrollbar is visible
-                        print('SCROLLBAR!')
                         wid = wid - sbar.width() - 1    # adjust our width accordingly
-                    print('wid: '+str(wid))
                     w.setMinimumWidth(wid)
                     w.setMaximumWidth(wid)
             self.adjusting_width = False

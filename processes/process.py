@@ -521,7 +521,7 @@ def save():
             data=save_change_calcs_archive(data,params)
         elif saveType == g.SAVE_TYPE_ANALYSES_DEL:
             data=save_delete_analyses(data, params)
-        elif saveType == g.SAVE_TYPE_CALCS_FROM_METHOD:
+        elif saveType == g.SAVE_TYPE_CALCS_FROM_METHOD: #IS THIS ACTUALLY BEING USED ANYWHERE?!?!??!?! MAYBE DELETE??? ##########
             data=save_update_calcs_method_settings(data, params)
         
         write_data_to_file(path, data)

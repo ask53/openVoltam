@@ -194,6 +194,12 @@ WEL_NEW_METH = {'eng': 'New method',
 WEL_OPN_METH = {'eng': 'Open method',
             'esp': 'Abrir método'}
 
+# Welcome dialog: New session
+WEL_DIALOG_TTL = {'eng': 'New lab session',
+                  'esp': 'Sesión del laboratorio nueva'}
+WEL_DIALOG_MSG = {'eng': 'Lab session name:',
+                  'esp': 'Nombre de la sesión'}
+
 
 #################################
 #                               #           
@@ -1121,7 +1127,7 @@ LRD_TIME = {'eng': 'Time [s]',
 
 
 
-
+'''
 
 
 # Window: edit sweep configuration
@@ -1170,5 +1176,5 @@ filetype_sample_lbl = ['OpenVoltam Sample', 'Muestra de OpenVoltam']
 filetype_sp_lbl = ['OpenVoltam Profile', 'Perfíl de OpenVoltam']
 
 
-
+'''
 

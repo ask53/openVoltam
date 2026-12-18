@@ -517,7 +517,7 @@ def check_analysis_conflict(win, reps_to_change):
         (continue, List of calculation in conflict)
     Where
         continue == True if either there are no calculations in conflict OR the user
-            wants to archive the conflicting calculations and
+            wants to delete the conflicting analyses and
         continue == False if the user selects to "cancel" the operation that would have
             produced the conflict.
         List of calculations in conflict is a list of all calcs with conflicts in the form:
@@ -598,8 +598,6 @@ def check_calc_conflict(win, reps_to_change):
     title = get_text(l.DIALOG_ARCH_CLCS_TTL, lang)
     body = get_text(l.DIALOG_ARCH_CLCS_1, lang)
     for calc in calcs_in_conflict:
-        
-        
         calc_n = get_calc_num(calc)
         body = body + '\n   - ' + get_text(l.CLC_CALC_PREFIX, lang)+calc_n
     body = body + get_text(l.DIALOG_ARCH_CLCS_2, lang)

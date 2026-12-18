@@ -162,10 +162,11 @@ class WindowAnalyze(QMainWindow):
         i, r = self.get_results()
         lang = get_lang(self)
         msg = ''
-        for i, t in enumerate(g.C_TYPES):
+        types = list(l.ANA_C_TYPES.keys())
+        for i, t in enumerate(types):
             val = str(round(get_analyzed_value(r, t), 4))
             msg = msg + get_text(l.ANA_C_TYPES[t], lang) + ' = ' + val + ' |  '
-            if i == len(g.C_TYPES)-1:
+            if i == len(types)-1:
                 msg = msg[0:-3]                 # remove end separator from last value
         self.status.showMessage(msg)
 

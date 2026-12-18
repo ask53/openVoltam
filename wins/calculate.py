@@ -1322,6 +1322,7 @@ class WindowCalculate(QMainWindow):
             show_alert(self,  get_text(l.DIALOG_ALERT_TTL, lang), get_text(l.CLC_ALERT_2, lang))
 
     def save_success(self):
+        lang = get_lang(self)
         self.saved = True
         self.progress_bar.setVisible(False)
         self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang), g.SB_DURATION)

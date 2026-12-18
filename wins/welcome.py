@@ -151,8 +151,9 @@ class WindowWelcome(QMainWindow):
         return self.children[-1]
 
     def new_session(self):
-        title = 'New lab session'
-        text = 'Lab session name:'
+        lang = get_lang(self)
+        title = get_text(l.WEL_DIALOG_TTL, lang)
+        text = get_text(l.WEL_DIALOG_MSG, lang)
         text, ok = QInputDialog.getText(self, title, text)
 
         if ok:
@@ -184,6 +185,8 @@ class WindowWelcome(QMainWindow):
             if not path:                # if no path is passed, ask the user to pick a file path
                 path = get_path_from_user(self, 'session')
             if path:                    # if the path is passed or if the user selected a valid path:
+                print(path)
+                print(type(path))
                 self.new_win_one_with_value(WindowMain(self, path), 'path', path)
             # if user didn't select a path, do nothing
         except Exception as e:
