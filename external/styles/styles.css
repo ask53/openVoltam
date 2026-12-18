@@ -50,10 +50,6 @@ QMainWindow QStatusBar {
 	border-top: 1px solid grey;
 }
 
-/*QMainWindow TitleLbl {
-	color: #080808;
-}*/
-
 WindowMain #session-header {
 	background-color: rgba(244,2,252,0.3); 	/* pink */ 
 	border: 1px solid grey;
@@ -61,54 +57,59 @@ WindowMain #session-header {
 
 WindowMain QWidget#sample-0{
 	background-color: rgba(77,2,252,0.22);  /* purple */
-	border: 1px solid grey;
+	border: 4px solid grey;
+	border-right: 0px solid grey;
 }
 
 WindowMain QWidget#sample-1{
 	background-color: rgba(2,73,252,0.22);  /* blue */
-	border: 1px solid grey;
+	border: 4px solid grey;
+	border-right: 0px solid grey;
 }
 
 WindowMain QWidget#sample-2{
 	background-color: rgba(5,223,252,0.22); /* teal */
-	border: 1px solid grey;                
+	border: 4px solid grey;
+	border-right: 0px solid grey;              
 }                                          
 										
 WindowMain QWidget#sample-3{               
 	background-color: rgba(2,252,69,0.22);  /* teal-green */
-	border: 1px solid grey;
+	border: 4px solid grey;
+	border-right: 0px solid grey;
 }
 
 WindowMain QWidget#sample-4{
 	background-color: rgba(136,252,5,0.22); /* yellow-green */
-	border: 1px solid grey;                 
+	border: 4px solid grey;
+	border-right: 0px solid grey;            
 }                                           
 											
 WindowMain QWidget#sample-5{                
 	background-color: rgba(252,127,2,0.22); /* orange */
-	border: 1px solid grey;
+	border: 4px solid grey;
+	border-right: 0px solid grey;
 }
 
 WindowMain QWidget#sample-6{
 	background-color: rgba(252,0,0,0.22);   /* red */
-	border: 1px solid grey;
+	border: 4px solid grey;
+	border-right: 0px solid grey;
 }
 
 WindowMain QScrollArea {
-	border: 0px solid white;
+	/*border: 0px solid white;
 	border-top: 1px solid grey;
-	border-bottom: 1px solid grey;
+	border-bottom: 1px solid grey;*/
+	border: 4px solid grey;
+	border-left: 0px solid grey;
 	padding: 0;
 	margin: 0;
 }	
 
-/*WindowMain QScrollArea QWidget {
-	background-color: white;
-}*/
-	
-/*WindowMain QScrollArea QScrollBar {
-	background-color: rgba(0,0,0,0);
-}*/
+WindowMethod QScrollArea#profile-chart {
+	border: 1px solid grey;
+}
 
 QWidget#runs-container QLabel, 
 QWidget#steps-container QLabel  {

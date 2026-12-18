@@ -460,9 +460,14 @@ class WindowMain(QMainWindow):
             but_del.setIcon(QIcon(g.ICON_TRASH))
             but_del.clicked.connect(self.delete_sample)
             
+            h0 = QHBoxLayout()
+            h0.addWidget(lbl_s_name)
+            h0.addStretch()
+            h0.addWidget(but_edit)
+            h0.addWidget(but_del)
+            
             v = QVBoxLayout()
-            v.addWidget(lbl_s_name)
-            v.addLayout(horizontalize([but_edit, but_del]))
+            v.addLayout(h0)
             
             if desc:
                 v.addWidget(lbl_desc)
@@ -489,11 +494,11 @@ class WindowMain(QMainWindow):
                 w.addWidget(w0)
                 w.addWidget(w_cust)
             else:                       # if there are not runs
-                h = QHBoxLayout()
-                h.addWidget(w0)
-                h.addStretch()
+                h1 = QHBoxLayout()
+                h1.addWidget(w0)
+                h1.addStretch()
                 w = QWidget()
-                w.setLayout(h)
+                w.setLayout(h1)
             tabname_len = 12
             fullname = sample[g.SA_NAME]
             if len(fullname) <= tabname_len:
@@ -592,14 +597,13 @@ class WindowMain(QMainWindow):
             print(e)
 
     def widgetize_runs(self, sample_id):
+        lang = get_lang(self)
         
         grid = QGridLayout()                           # init grid layout (that is inside scroll area)
         grid.setHorizontalSpacing(0)
         grid.setVerticalSpacing(0)
         
         # create column headers and add them to the grid layout
-        lang = get_lang(self)
-        
         headers = ['',
                   get_text(l.MAI_TAB_COL_REPL, lang), 
                   get_text(l.MAI_TAB_COL_STAT, lang), 
@@ -1652,7 +1656,7 @@ class WindowMain(QMainWindow):
                 if w:
                     wid_sa = sa.width()
                     wid_win = self.width()
-                    sa_border_wid = 1
+                    sa_border_wid = 4
                     wid = wid_sa - sa_border_wid                  #   match our width to the qscrollarea width (minus any border width)
                     sbar = sa.verticalScrollBar()
                     if sbar.isVisible():                # if the scrollbar is visible

@@ -129,6 +129,8 @@ class WindowMethod(QMainWindow):
         self.relays = []
         self.status = self.statusBar()
         
+        self.adjusting_width = False
+        
         self.dl_val = 0
         self.changing_unit = False
 
@@ -166,7 +168,8 @@ class WindowMethod(QMainWindow):
         graph_area.setWidget(self.graph)
 
         # Initialize scroll area for steps
-        self.profile_chart = QScrollArea()          
+        self.profile_chart = QProfileScrollArea(self)
+        self.profile_chart.setObjectName('profile-chart')
 
         # Create buttons for the different window states
         self.but_new_save = QPushButton('')
@@ -890,6 +893,7 @@ class WindowMethod(QMainWindow):
             self.update_highlights()
             if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
                 self.update_buttons()
+            self.scroll_area_resized()
         except Exception as e:
             print('here, issue with refreshing the list!')
             print(e)
@@ -929,24 +933,24 @@ class WindowMethod(QMainWindow):
             step_type = step[g.M_TYPE]
             w_name = QLabel(step[g.M_STEP_NAME])
             
-            w_volt = QLabel()
-            w_t = QLabel()
+            w_volt = QLabel('')
+            w_t = QLabel('')
             t = step[g.M_T]
             
             if step_type == g.M_CONSTANT:
-                w_volt = QLabel(get_text(l.MTH_DISP_CONST, lang)+str(step[g.M_CONST_V])+get_text(l.MTH_V, lang))
-                w_t = QLabel(str(t)+get_text(l.MTH_S, lang))
+                w_volt.setText(get_text(l.MTH_DISP_CONST, lang)+str(step[g.M_CONST_V])+get_text(l.MTH_V, lang))
+                w_t.setText(str(t)+get_text(l.MTH_S, lang))
             elif step_type == g.M_RAMP:
                 v0 = step[g.M_RAMP_V1]
                 vf = step[g.M_RAMP_V2]
                 sr = self.ramp_duration_to_scan_rate(v0, vf, t)
                 w_volt.setText(get_text(l.MTH_DISP_CONST, lang)+str(v0)+get_text(l.MTH_V, lang)+' --> '+str(vf)+get_text(l.MTH_V, lang))
-                w_t = QLabel(str(sr)+get_text(l.MTH_V_S, lang))
+                w_t.setText(str(sr)+get_text(l.MTH_V_S, lang))
 
             
             ws_relay = []
             for j,relay in enumerate(self.relays):
-                w = QLabel()
+                w = QLabel('')
                 name = get_relay_text(self, relay, j)
                 w.setToolTip(name+get_text(l.MTH_DISP_RELAY_OFF, lang))
                 if j in step[g.M_RELAYS_ON]:
@@ -964,6 +968,7 @@ class WindowMethod(QMainWindow):
                 w_collect.setToolTip(get_text(l.MTH_DISP_BACKGROUND, lang))
             
             ws = [w_name, w_volt, w_t] + ws_relay + [w_collect]
+            #ws = [w_name, w_volt, w_t, ws_relay, w_collect]
             ####### THEN ADD THEM TO THE ws LIST. THATS IT YAYYYYY 
 
             if (i%2 == 0):
@@ -976,8 +981,9 @@ class WindowMethod(QMainWindow):
                 w.setObjectName(obj_name)
                 w.setProperty('row', i)
                 grid.addWidget(w, i, j)
-
-        grid.setColumnStretch(4,1)
+        
+        if self.steps:
+            grid.setColumnStretch(len(ws)-1,1)
          
         self.w_pc = QWidget()                       # Initialize widget that sits within scroll area
         self.w_pc.setLayout(grid)
@@ -1082,7 +1088,6 @@ class WindowMethod(QMainWindow):
         self.selected = new_selected
         self.refresh_list()
         self.changed_value()
-
             
 
     def edit_step(self):
@@ -1125,6 +1130,7 @@ class WindowMethod(QMainWindow):
             self.selected = []
         self.refresh_list()
         self.changed_value()
+        
 
     def blockify(self, i_list):
 
@@ -1677,6 +1683,33 @@ class WindowMethod(QMainWindow):
         txt(self.but_view_only, l.EDIT, lang)
         txt(self.but_edit_name_only, l.SAVE, lang)
         
+    def scroll_area_resized(self):
+        if self.adjusting_width:
+            return
+        self.adjusting_width = True
+        try:
+            sa = self.profile_chart
+            if sa:
+                w = False
+                try: w = sa.widget()
+                except: pass
+                if w:
+                    wid_sa = sa.width()
+                    wid_win = self.width()
+                    sa_border_wid = 2
+                    wid = wid_sa - sa_border_wid                  #   match our width to the qscrollarea width (minus any border width)
+                    sbar = sa.verticalScrollBar()
+                    if sbar.isVisible():                # if the scrollbar is visible
+                        print('SCROLLBAR!')
+                        wid = wid - sbar.width() - 1    # adjust our width accordingly
+                    print('wid: '+str(wid))
+                    w.setMinimumWidth(wid)
+                    w.setMaximumWidth(wid)
+            self.adjusting_width = False
+        except Exception as e:
+            print('ERROR in window resize handler:')
+            print(e)
+        
         
         
     def closeEvent(self, event):
@@ -1703,5 +1736,10 @@ class WindowMethod(QMainWindow):
         closeEvent.accept()
         
         
-            
-        
+class QProfileScrollArea(QScrollArea):
+    def __init__(self, parent):
+        super(QScrollArea, self).__init__()
+        self.parent = parent
+
+    def resizeEvent(self, event):
+        self.parent.scroll_area_resized()
