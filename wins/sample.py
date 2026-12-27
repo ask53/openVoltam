@@ -38,26 +38,17 @@ class WindowSample(QMainWindow):
         super().__init__()                          # if path, load sample deets, else load empty edit window for new sample
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent                        # store the parent object in object-wide scope
+        setup_status_bar(self)                      # inits status bar, sets up progress bar
         self.mode = mode
         self.saved = True                           # set flag to indicate current data shown reflects what is already saved
         self.setObjectName("window-edit-sample")    # create a name for modifying styles from QSS
         layouts = []                                # create list to hold layouts
         self.close_on_save = False
-        self.status = self.statusBar()
-        self.progress_bar = QProgressBar()
         self.sample_id = sample_id
         self.force_close = False
         self.settings = self.parent.settings
-        
-        #####################
-        #                   #
-        #   status bar      #
-        #                   #
-        ##################### 
-        self.progress_bar.setMaximumWidth(200)  # Set a fixed width
-        self.progress_bar.setVisible(False)     # Hide it initially
-        self.status.addPermanentWidget(self.progress_bar)
-
+       
+       
         #####################
         #                   #
         #   Set up widgets  #
@@ -236,17 +227,16 @@ class WindowSample(QMainWindow):
             return True
     
     def save(self):
-        lang = get_lang(self)
+        print('mode is:')
+        print(self.mode)
         
         data = self.gather_data()        
 
         # Do actual save!
         if self.mode == g.WIN_MODE_NEW:                         # iF new sample
             savetype = g.SAVE_TYPE_SAMPLE_NEW
-            #self.close_on_save = True
         else:
             savetype = g.SAVE_TYPE_SAMPLE_EDIT
-            # self.set_mode_view()
         
         self.parent.start_async_save(savetype, [data], onSuccess=self.after_save_success, onError=self.after_save_error)
 
@@ -274,9 +264,7 @@ class WindowSample(QMainWindow):
         self.close()
         
     def after_save_error(self):
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_ERRR, lang), g.SB_DURATION)
-        self.set_mode_edit()
+        # Reset view to match whatever it was before the save attempt
         self.set_buttons_enabled(True)
         self.set_elements_editable(True)
         

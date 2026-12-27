@@ -52,7 +52,8 @@ SB_SAVE_GOOD = {'eng': 'Saved',
                 'esp': 'Guardada'} 
 SB_SAVE_ERRR = {'eng': 'ERROR: Save could not complete',
                 'esp': 'FALLO: No se logró guardar'} 
-                
+SB_SAVE_ALREADY = {'eng': 'All changes saved',
+                   'esp': 'Todos los cambios están guardados'}
 # Saving method 
 SB_SAVE_METH_STRT = {'eng': 'Saving method...',
                      'esp': 'Guardando método...'} 
@@ -169,6 +170,12 @@ DIALOG_ARCH_CLCS_OK = {'eng': 'Continue (and archive calculations)',
 DIALOG_ARCH_CLCS_1 = {'eng': 'This action modifies replicates that are used in calculations.\nTo continue with this action requires archiving the following calculations:',
                       'esp': 'Esto cambiará mediciones que se usan en cálculos.\nPara continuar,se archivarán los cálculos a continuación:'}
 DIALOG_ARCH_CLCS_2 = DIALOG_DEL_ANLYS_2
+
+# Warning popup
+DIALOG_WARN_FIX = {'eng': "I'll fix this",
+                   'esp': 'Lo voy a arreglar'}
+DIALOG_WARN_IGNORE = {'eng': 'Continue as is',
+                      'esp': 'Continuar sin cambios'}
 
 
 #################################
@@ -706,7 +713,7 @@ CLC_RGT_ARC = {'eng': '[ARCHIVED]',
                'esp': '[ARCHIVADO]'}
 CLC_RGT_NTE = MAI_TAB_NOTE
 CLC_RGT_CPY = {'eng': "[COPY of calculation for sample: '",
-               'esp': "[COPIA DE cálculo para la muestra: '"}
+               'esp': "[COPIA DE calc para la muestra: '"}
 CLC_RGT_CPY_END = {'eng': "']",
                    'esp': "']"}
 CLC_CALC_PREFIX = {'eng': 'calc-',

@@ -18,7 +18,7 @@ the following algorithm:
     all data to file. 
     
 """
-import sys
+#import sys
 
 from global_scripts import ov_globals as g
 from global_scripts import ov_lang as l
@@ -50,8 +50,8 @@ class WindowRunView(QMainWindow):
     def __init__(self, parent, tasks):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        
         self.parent = parent
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.tasks = tasks
         self.current_task = 0
         self.port = ""
@@ -70,7 +70,6 @@ class WindowRunView(QMainWindow):
         self.settings = self.parent.settings
         
         self.q = Queue()
-        self.status = self.statusBar()
         
         lang = get_lang(self)
         

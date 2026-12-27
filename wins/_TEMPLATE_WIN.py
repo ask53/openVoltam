@@ -14,9 +14,10 @@ class WindowName(QMainWindow):
         super().__init__()                                      # if path, load sample deets, else load empty edit window for new sample
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)  # 
         self.parent = parent
-        self.status = self.statusBar()
         self.force_close = False
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.settings = self.parent.settings
+        
         
         
         # Setup widgets, layout, and (if necessary) mode here

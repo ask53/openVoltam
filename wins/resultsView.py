@@ -19,6 +19,7 @@ class WindowResultsView(QMainWindow):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.tasks = tasks
         self.settings = self.parent.settings
         

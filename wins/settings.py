@@ -23,7 +23,7 @@ class WindowSettings(QMainWindow):
         super().__init__()                          # if path, load sample deets, else load empty edit window for new sample
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
-        self.status = self.statusBar()
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.force_close = False
         self.reload_required = False
         self.loading = True
@@ -86,9 +86,8 @@ class WindowSettings(QMainWindow):
         self.settings[g.SET_LANG] = str(self.lang.itemData(self.lang.currentIndex()))
         
         # Show 'saving...' status in new language if language has been changed
-        lang = get_lang(self)
+        lang = get_lang(self)               # This line must come AFTER building self.settings dict 
         self.status.showMessage(get_text(l.SB_SAVE_STRT, lang))
-        
         
         # Write!
         self.parent.settings = self.settings            # update the settings on Welcome win

@@ -112,6 +112,8 @@ class WindowMethod(QMainWindow):
         
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
+        self.children = None                    # Change to [] if this window has kids :P
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.mode = mode
         self.path = path
         self.method_id = method_id
@@ -127,7 +129,7 @@ class WindowMethod(QMainWindow):
         self.steps = []
         self.selected = []
         self.relays = []
-        self.status = self.statusBar()
+        
         
         self.adjusting_width = False
         
@@ -1286,7 +1288,7 @@ class WindowMethod(QMainWindow):
     def start_save(self, save_as=False):
         lang = get_lang(self)
         if self.saved and not save_as:
-            self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang), g.SB_DURATION)
+            self.status.showMessage(get_text(l.SB_SAVE_ALREADY, lang), g.SB_DURATION)
             if self.mode == g.WIN_MODE_VIEW_WITH_MINOR_EDITS:
                 self.set_mode_view()
         else:
@@ -1316,22 +1318,23 @@ class WindowMethod(QMainWindow):
         # if saving a local method, make sure we update impacted calcs and delete impacted analyses
         if self.mode == g.WIN_MODE_VIEW_WITH_MINOR_EDITS:
             tasks = []
-            for run in self.parent.data[g.S_RUNS]:
+            data = self.parent.data
+            for run in data[g.S_RUNS]:
                 if run[g.R_UID_METHOD] == self.method_id:
-                    reps = get_all_reps_from_run_id(self.parent.data, run[g.R_UID_SELF])
+                    reps = get_all_reps_from_run_id(data, run[g.R_UID_SELF])
                     for rep in reps:
                         tasks.append(rep)
             # Check analyses
             analyses_to_delete = []
             if self.analysis_change:
-                continue_action, analyses_to_delete = check_analysis_conflict(self, tasks)
+                continue_action, analyses_to_delete = check_analysis_conflict(self, data, tasks)
                 if not continue_action:
                     self.set_buttons_enabled()
                     return
 
             # Check calcs
             calcs_to_archive = []
-            continue_action, calcs_to_archive = check_calc_conflict(self, tasks)
+            continue_action, calcs_to_archive = check_calc_conflict(self, data, tasks)
             if not continue_action:
                 self.set_buttons_enabled()
                 return
@@ -1410,14 +1413,12 @@ class WindowMethod(QMainWindow):
         self.process.readyReadStandardError.connect(self.handle_overwrite_stderr)
         self.process.finished.connect(partial(self.handle_finished_overwrite))
         self.status.showMessage(get_text(l.SB_SAVE_STRT, lang))
-        print('got here!')
+        set_prog_on_family(self, True)
         
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
             self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_OVERWRITE, self.path, str(toWrite)])
         else:
             self.process.start(g.PROC_SCRIPT, [g.PROC_TYPE_OVERWRITE, self.path, str(toWrite)])
-
-        
 
     def handle_overwrite_stdout(self):
         data = self.process.readAllStandardOutput()
@@ -1432,6 +1433,7 @@ class WindowMethod(QMainWindow):
         self.save_error_flag = True
 
     def handle_finished_overwrite(self):
+        set_prog_on_family(self, False)
         if self.save_error_flag:# If run errored
             self.after_save_method_error()                                                         
         else:                                                                           # If the run succeeded
@@ -1499,29 +1501,29 @@ class WindowMethod(QMainWindow):
             elif step[g.M_DATA_COLLECT] == g.M_DATA_BACKGROUND:
                 background_steps.append(step)
         if len(signal_steps) == 0:       # More than 1 signal collection step in method
-            resp = show_warning(warn_data_col, get_text(l.MTH_DLG_ERROR_NO_DATA, lang))   
+            resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_NO_DATA, lang))   
             if not resp: return False
         if len(signal_steps) > 1:       # More than 1 signal collection step in method
-            resp = show_warning(warn_data_col, get_text(l.MTH_DLG_ERROR_MULT_DATA, lang))   
+            resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_MULT_DATA, lang))   
             if not resp: return False
         if len(background_steps) > 1:   # More than 1 background collection step in method
-            resp = show_warning(warn_data_col, get_text(l.MTH_DLG_ERROR_MULT_BACk, lang))   
+            resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_MULT_BACk, lang))   
             if not resp: return False
         if len(signal_steps) == 1 and len(background_steps) == 1:
             sig = signal_steps[0]
             bac = background_steps[0]
             if sig[g.M_TYPE] != bac[g.M_TYPE]:      # Signal and background steps are different types
-                resp = show_warning(warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_TYPES, lang))   
+                resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_TYPES, lang))   
                 if not resp: return False
             else:
                 if sig[g.M_TYPE] == g.M_CONSTANT:   # Signal and background steps are same type but values don't match (CONSTANT)
                     if sig[g.M_CONST_V] != bac[g.M_CONST_V] or sig[g.M_T] != bac[g.M_T]:
-                        resp = show_warning(warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_VALS, lang))   
+                        resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_VALS, lang))   
                         if not resp: return False
                         
                 elif sig[g.M_TYPE] == g.M_RAMP:     # Signal and background steps are same type but values don't match (RAMP)
                     if sig[g.M_RAMP_V1] != bac[g.M_RAMP_V1] or sig[g.M_RAMP_V2] != bac[g.M_RAMP_V2] or sig[g.M_T] != bac[g.M_T]:
-                        resp = show_warning(warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_VALS, lang))   
+                        resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_VALS, lang))   
                         if not resp: return False
 
         ###################
@@ -1548,7 +1550,7 @@ class WindowMethod(QMainWindow):
         #   CALC TAB      #
         ###################
         if not self.dl.value():
-            resp = show_warning(warn_clc_set, get_text(l.MTH_DLG_ERROR_DL, lang))   
+            resp = show_warning(self, warn_clc_set, get_text(l.MTH_DLG_ERROR_DL, lang))   
             if not resp: return False
             
         

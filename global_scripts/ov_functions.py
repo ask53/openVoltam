@@ -23,7 +23,8 @@ from PyQt6.QtWidgets import (
     QScrollArea,
     QFrame,
     QFileDialog,
-    QGroupBox
+    QGroupBox,
+    QProgressBar
 )
 
 def encodeCustomName(custom_name):
@@ -499,15 +500,16 @@ def get_relay_text(win, name, i):
         return get_text(l.MTH_EXTDEV_PLACEHOLDER, lang)+str(i+1)
     return name
 
-def show_warning(title, msg):
-    confirm = warningMessageBox(title, msg)
+def show_warning(win, title, msg):
+    parent = win
+    confirm = warningMessageBox(parent, title, msg)
     resp = confirm.exec()
-    if resp == QMessageBox.StandardButton.Cancel:
+    if resp == QMessageBox.StandardButton.Ok:
         return True
     return False
 
 
-def check_analysis_conflict(win, reps_to_change):
+def check_analysis_conflict(win, data, reps_to_change):
     """ Takes in data (current data of sample) and list of reps_to_change in the form
     [(run-x1, rep-y1), (run-x2, rep-y2), ... , (run-xn, rep-xn)]. IF any of the reps that
     are being changed have any analyses, it asks the user what they would like to do
@@ -523,7 +525,6 @@ def check_analysis_conflict(win, reps_to_change):
         List of calculations in conflict is a list of all calcs with conflicts in the form:
             [calc-id1, calc-id2, ... , calc-idn]"""
     lang = get_lang(win)
-    data = win.parent.data
     
     # Make list of reps that have analyses
     reps_in_conflict = []
@@ -555,7 +556,7 @@ def check_analysis_conflict(win, reps_to_change):
     return True, reps_in_conflict
 
 
-def check_calc_conflict(win, reps_to_change):
+def check_calc_conflict(win, data, reps_to_change):
     """ Takes in data (current data of sample) and list of reps_to_change in the form
     [(run-x1, rep-y1), (run-x2, rep-y2), ... , (run-xn, rep-xn)]. IF any of the reps that
     are being changed are also present in any calculations, it asks the user what they
@@ -573,7 +574,6 @@ def check_calc_conflict(win, reps_to_change):
     
     # Make list of active (unarchived) calcs that use the reps in reps_to_change
     lang = get_lang(win)
-    data = win.parent.data
     
     calcs_in_conflict = []
     for calc in data[g.S_PROCESSED]:
@@ -664,6 +664,38 @@ def get_settings(win):
     """Retrieves the settings from the parent. Embeds have to call this
     whenever they want their settings. Windows only call it on init"""
     win.settings = win.parent.settings
+    
+def setup_status_bar(win):
+    win.status = win.statusBar()
+    win.progress_bar = QProgressBar()
+    win.progress_bar.setMinimum(0)
+    win.progress_bar.setMaximum(0)
+    win.progress_bar.setMaximumWidth(g.SB_PROGRESS_BAR_WIDTH)  # Set a fixed width
+    win.progress_bar.setVisible(False)
+    win.status.addPermanentWidget(win.progress_bar)
+    
+
+def set_prog_on_family(self, isVisible):
+    '''Recursive function that sets progress bar on self and all childen
+    of self.'''
+    self.progress_bar.setVisible(isVisible)
+    if type(self.children) == type([]):         # If window hsa children
+        for child in self.children:             # loop thru all children               
+            set_prog_on_family(child, isVisible)# Call this same method for each child
+    
+def set_status_on_family(self, msg, duration=False):
+    '''Recursive function that sets the msg on to the status bar of self and 
+    to the status bars of all childen of self. If duration is passed, the msg
+    is set to display for that duration. Otherwise, it is fixed until changed
+    or removed.'''
+    if duration:
+        self.status.showMessage(msg, duration)
+    else:
+        self.status.showMessage(msg)
+    if type(self.children) == type([]):                 # If window hsa children
+        for child in self.children:                     # loop thru all children               
+            set_status_on_family(child, msg, duration)  # Call this same method for each child
+
 
 # Classes!
 
@@ -711,17 +743,19 @@ class confirmMessageBox(QMessageBox):
         but_canc.setText(get_text(l.CANCEL,lang))
         
 class warningMessageBox(QMessageBox):
-    def __init__(self, title, msg):
+    def __init__(self, parent, title, msg):
+        lang = get_lang(parent)
         super().__init__()
         self.setWindowTitle(title) 
         self.setText(msg)
-        self.setStandardButtons(QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
+        self.setStandardButtons(QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Ok)
 
         # customize button language text for multi-language support
-        but_save = self.button(QMessageBox.StandardButton.Ok)
-        but_save.setText("I'll fix this")
         but_canc = self.button(QMessageBox.StandardButton.Cancel)
-        but_canc.setText("Continue as is")
+        but_canc.setText(get_text(l.DIALOG_WARN_FIX, lang))
+        but_save = self.button(QMessageBox.StandardButton.Ok)
+        but_save.setText(get_text(l.DIALOG_WARN_IGNORE, lang))
+        
       
 class alertMessageBox(QMessageBox):
     def __init__(self, title, msg):

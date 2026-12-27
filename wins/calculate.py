@@ -41,6 +41,7 @@ class WindowCalculate(QMainWindow):
         super().__init__()                          # if path, load sample deets, else load empty edit window for new sample
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.mode = mode
         self.calc_id = calc_id
         self.sample_id = sample_id
@@ -52,19 +53,8 @@ class WindowCalculate(QMainWindow):
         
         self.reset_globals()
 
-        # Status Bar and Progress Bar
-        self.status = self.statusBar()
-        self.progress_bar = QProgressBar()
-        self.progress_bar.setMinimum(0)
-        self.progress_bar.setMaximum(0)
-        self.progress_bar.setMaximumWidth(g.SB_PROGRESS_BAR_WIDTH)  # Set a fixed width
-        self.progress_bar.setVisible(False)     # Hide it initially
-        self.status.addPermanentWidget(self.progress_bar)
-
         # Set the layout programatically
         self.adjust_suggestion()
-        
-        
         self.set_layout()
         self.initializing = False
         
@@ -726,9 +716,7 @@ class WindowCalculate(QMainWindow):
             datum[g.R_UID_SELF] = calc_id
             ids.append(calc_id)                             # to get next UID for next looop
 
-        self.progress_bar.setVisible(True)
-        self.parent.start_async_save(g.SAVE_TYPE_CALC_NEW, [data], onSuccess=self.async_success, onError=self.async_error)
-
+        self.parent.start_async_save(g.SAVE_TYPE_CALC_NEW, [data])
         
     def delete(self):
         """Deletes selected calcs"""
@@ -744,9 +732,7 @@ class WindowCalculate(QMainWindow):
             return
             
         if self.confirm_delete():                                   # Confirm delete w user
-            self.progress_bar.setVisible(True)
-            self.parent.start_async_save(g.SAVE_TYPE_CALC_DELETE, [tasks], onSuccess=self.async_success, onError=self.async_error)
-
+            self.parent.start_async_save(g.SAVE_TYPE_CALC_DELETE, [tasks])
         
     def confirm_delete(self):
         lang = get_lang(self)
@@ -757,13 +743,6 @@ class WindowCalculate(QMainWindow):
             if text == get_text(l.DIALOG_DEL_KEY, lang):
                 return True
         return False
-
-    def async_success(self):
-        lang = get_lang(self)
-        self.progress_bar.setVisible(False)
-        self.status.showMessage(get_text(l.SB_GNRL_GOOD, lang), g.SB_DURATION)
-        
-        
 
     def load_sample_runs(self, run_list):
         # Get "sample" runs
@@ -1290,7 +1269,7 @@ class WindowCalculate(QMainWindow):
     def save(self):
         lang = get_lang(self)
         if self.saved:
-            self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang), g.SB_DURATION)
+            self.status.showMessage(get_text(l.SB_SAVE_ALREADY, lang), g.SB_DURATION)
             return
         r = self.get_and_show_results()
         if r:                               # make sure there are some results
@@ -1304,17 +1283,14 @@ class WindowCalculate(QMainWindow):
             r[g.C_NOTE] = self.notes.toPlainText()                      # append the note and sample id to the calculation dict to save
             r[g.C_SAMPLE_ID] = self.sample.currentData()[g.R_UID_SELF]
 
-
-            self.progress_bar.setVisible(True)
             if not self.on_save_mode:
                 self.on_save_mode = g.WIN_MODE_EDIT
                 self.on_save_calc = self.calc_id
             
             if self.mode == g.WIN_MODE_NEW:
-                self.parent.start_async_save(g.SAVE_TYPE_CALC_NEW, [[r]], onSuccess=self.save_success, onError=self.async_error)   #r gets double bracketed, because it goes to a fn that accepts a list of calcs        
+                self.parent.start_async_save(g.SAVE_TYPE_CALC_NEW, [[r]], onSuccess=self.save_success)
             elif self.mode == g.WIN_MODE_EDIT and self.calc_id:
-                self.parent.start_async_save(g.SAVE_TYPE_CALC_EDIT, [self.calc_id, r], onSuccess=self.save_success, onError=self.async_error)
-                
+                self.parent.start_async_save(g.SAVE_TYPE_CALC_EDIT, [self.calc_id, r], onSuccess=self.save_success)
                 
         else:                               # if no results, show alert
             self.on_save_mode = None
@@ -1322,21 +1298,13 @@ class WindowCalculate(QMainWindow):
             show_alert(self,  get_text(l.DIALOG_ALERT_TTL, lang), get_text(l.CLC_ALERT_2, lang))
 
     def save_success(self):
-        lang = get_lang(self)
         self.saved = True
-        self.progress_bar.setVisible(False)
-        self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang), g.SB_DURATION)
         if self.on_save_mode:
             if self.on_save_mode == g.WIN_MODE_CLOSED:
                 self.close()
             else:
                 self.go_to_mode(self.on_save_mode, self.on_save_calc)
-
-    def async_error(self):
-        lang = get_lang(self)
-        self.progress_bar.setVisible(False)
-        self.status.showMessage(get_text(l.SB_GNRL_EROR, lang), g.SB_DURATION_ERROR)
-        
+    
     def update_win(self):
         """Designed to be called when parent's data has been reloaded.
         Updates this window with new data as needed"""

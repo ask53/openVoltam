@@ -46,6 +46,7 @@ class WindowRunConfig(QMainWindow):
 
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.mode = mode
         self.run_id = run_id
         self.sample_id = sample_id
@@ -56,7 +57,6 @@ class WindowRunConfig(QMainWindow):
         self.settings = self.parent.settings
         lang = get_lang(self)
         
-        self.status = self.statusBar()
         
         v1 = QVBoxLayout()
         h1 = QHBoxLayout()
@@ -485,60 +485,37 @@ class WindowRunConfig(QMainWindow):
         method_new = self.method.currentData()['method']
 
         # if this method is already in the file
-        for method in data[g.S_METHODS]:                
+        for method in data[g.S_METHODS]:
             if methods_match(method, method_new):       
                 self.method_id = method[g.R_UID_SELF]   # grab the id of the stored version and return
-                self.status.showMessage(get_text(l.SB_SAVE_METH_GOOD, lang), g.SB_DURATION)
                 self.save_config()
                 return
-
         # if this is a brand new method for this sample                                                              
         ids = get_ids(data, g.S_METHODS)                    # get existing method uids      
         self.method_id = get_next_id(ids, g.M_UID_PREFIX)   # generate the next method uid
         method_new[g.M_UID_SELF] = self.method_id           # add that new method uid to this current sweep proile        
-        data[g.S_METHODS].append(method_new)                # append the new sweep profile to the old data
-        #write_data_to_file(self.parent.path, data)          # write the data back to the file!
-
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_METH_STRT, lang))
-        self.parent.start_async_save(g.SAVE_TYPE_METHOD_TO_SAMPLE, [method_new], onSuccess=self.after_save_method_success, onError=self.after_save_method_error)
+        
+        #self.parent.start_async_save(g.SAVE_TYPE_METHOD_TO_SAMPLE, [method_new], onSuccess=self.after_save_method_success, onError=self.after_save_method_error)
+        self.parent.start_async_save(g.SAVE_TYPE_METHOD_TO_SAMPLE, [method_new], onSuccess=self.after_save_method_success)
    
     def after_save_method_success(self):
-        print('method save SUCCESS')
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_METH_GOOD, lang), g.SB_DURATION)
         self.save_config()
         
-    def after_save_method_error(self):
-        print('method save ERROR')
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_METH_ERRR, lang), g.SB_DURATION_ERROR)       
-
+    
     def save_config(self):
+        #lang = get_lang(self)
+        
         self.set_run_id()                       # make sure the correct run id is set 
         new_data = self.get_config_data_dict()  # get data dict without reps
         reps = self.get_replicate_list()        # get reps as a list
         new_data[g.R_REPLICATES] = reps         # add reps list as value to data dict
 
-        print(new_data)
-        # Then start the save!   
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_RC_STRT, lang))
-        self.parent.start_async_save(g.SAVE_TYPE_RUN_NEW, [new_data], onSuccess=self.after_save_config_success, onError=self.after_save_config_error)
-        print('ASYNC SAVER LAUNCHED!')
+        self.parent.start_async_save(g.SAVE_TYPE_RUN_NEW, [new_data], onSuccess=self.after_save_config_success)
         
     def after_save_config_success(self):
-        print('AFTERSHAVE SUCCESS!')
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_RC_GOOD, lang), g.SB_DURATION)
         self.saved = True
         self.run_runs()
-           
-    def after_save_config_error(self):
-        print('AFTERSHAVE eRr0rrr!')
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_RC_ERRR, lang), g.SB_DURATION_ERROR)
-
+   
     def save_changes(self):
         if self.parent.process:                     # If there is an ongoing parent process (save, load, run, etc.)
             return                                  #   do nothing (ignore button press)
@@ -549,7 +526,7 @@ class WindowRunConfig(QMainWindow):
         if form_is_valid:                           # If form is valid:
             # Check if this will mess with any calculations
             reps = get_all_reps_from_run_id(self.parent.data, self.run_id)              
-            continue_action, calcs_to_archive = check_calc_conflict(self.parent.data, reps)
+            continue_action, calcs_to_archive = check_calc_conflict(self, self.parent.data, reps)
             if not continue_action:
                 return
 
@@ -559,13 +536,9 @@ class WindowRunConfig(QMainWindow):
             cb_suc = self.after_save_changes_success
             cb_err = self.after_save_changes_error
             cb_calc = partial(self.parent.start_async_save, g.SAVE_TYPE_CALCS_ARCHIVE, [True, calcs_to_archive], cb_suc, cb_err)     # get callback to update calc archive status
-            lang = get_lang(self)
-            self.status.showMessage(get_text(l.SB_SAVE_RC_STRT, lang))                                                                                          #   callback calls run config after save routine on completion
             self.parent.start_async_save(g.SAVE_TYPE_RUN_MOD, [self.run_id, new_data], onSuccess=cb_calc, onError=cb_err)      # run save with callback
 
     def after_save_changes_success(self):
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang), g.SB_DURATION)
         self.saved = True
         if self.close_on_save:
             self.close()
@@ -573,8 +546,6 @@ class WindowRunConfig(QMainWindow):
             self.set_mode_view()
            
     def after_save_changes_error(self):
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_ERRR, lang), g.SB_DURATION_ERROR)
         self.close_on_save = False
 
     def run_runs(self):

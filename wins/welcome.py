@@ -185,8 +185,15 @@ class WindowWelcome(QMainWindow):
             if not path:                # if no path is passed, ask the user to pick a file path
                 path = get_path_from_user(self, 'session')
             if path:                    # if the path is passed or if the user selected a valid path:
+                
+                
+                
                 print(path)
                 print(type(path))
+                
+                
+                
+                path = str(path)
                 self.new_win_one_with_value(WindowMain(self, path), 'path', path)
             # if user didn't select a path, do nothing
         except Exception as e:

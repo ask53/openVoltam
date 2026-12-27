@@ -9,7 +9,7 @@ logger.info('')
 logger.info('')
 logger.info(' ---Started---')'''
 
-import sys    
+import sys
 from os import getcwd
 from os.path import exists
 
@@ -65,7 +65,7 @@ def overwrite():
 #       EXPORT                  #
 #                               #
 #################################
-#
+ 
 def export():
     readpath = sys.argv[2]              # get path of file to read from
     writepath = sys.argv[3]             # get path of folder to write to
@@ -161,10 +161,12 @@ def export():
                
                 write_n_rows(w,3,'---')
                 write_n_rows(w,1,'')
+                write_data(task)
+                
               
     except Exception as e:          # If a specific export task generates an error
         write_error(str(e))
-        #write_error(str(task))
+        write_error(str(task))
 
 def write_n_rows(w, n, content):
     for i in range(0,n):
@@ -280,6 +282,7 @@ def save_delete_sample(data, params):
 
 
 def save_add_new_run(data, params):
+    
     newRun = params[0]               
     data[g.S_RUNS].append(newRun)
     return data
@@ -483,7 +486,9 @@ def save_update_calcs_method_settings(data, params):
                     
 
 def save(): 
+    
     try:
+        
         path = sys.argv[2]                  # get path of file to read from
         saveType = sys.argv[3]              # get save type
         params = literal_eval(sys.argv[4])  # cast sys.argv[4] from string to list

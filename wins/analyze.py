@@ -36,8 +36,8 @@ class WindowAnalyze(QMainWindow):
     def __init__(self, parent, tasks):  
         super().__init__()                          # if path, load sample deets, else load empty edit window for new sample
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.status = self.statusBar()
         self.parent = parent
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.tasks = tasks
         self.saved = False
         self.results = []
@@ -243,7 +243,7 @@ class WindowAnalyze(QMainWindow):
         
     def save_and_close(self):
         # 0. Check if this messes up any existing calculations
-        continue_action, calcs_to_archive = check_calc_conflict(self, self.tasks)
+        continue_action, calcs_to_archive = check_calc_conflict(self, self.parent.data, self.tasks)
         if not continue_action:
             return
         
@@ -256,8 +256,7 @@ class WindowAnalyze(QMainWindow):
 
         # 2. run async save
         lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_STRT, lang))
-
+        
         cb_suc = self.save_success          # callback on success of final async save
         cb_err = self.save_error            # callback on error of any async save
 
@@ -266,15 +265,11 @@ class WindowAnalyze(QMainWindow):
             
 
     def save_success(self, event=False):
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang))
         self.saved = True
         self.close()
 
     def save_error(self, event=False):
-        lang = get_lang(self)
-        self.status.showMessage(get_text(l.SB_SAVE_ERRR, lang), g.SB_DURATION)
-        
+        pass
             
     def set_text(self):
         lang = get_lang(self)

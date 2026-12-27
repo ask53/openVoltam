@@ -53,7 +53,6 @@ from PyQt6.QtWidgets import (
     QApplication,
     QMenu,
     QInputDialog,
-    QProgressBar,
     QMessageBox,
     QLineEdit,
     QTabWidget,
@@ -89,8 +88,6 @@ class WindowMain(QMainWindow):
         self.save_error_flag = False
         self.read_error_flag = False
         self.export_error_msg = ''
-        self.status = self.statusBar()
-        self.progress_bar = QProgressBar()
         self.process = None
         self.last_modified = None               # Stores timestamp of last time OV modified the file
         self.dealing_with_file_issue = False    # Flag for whether a file issue (not located, corrupted, etc.) is being actively handled
@@ -103,12 +100,8 @@ class WindowMain(QMainWindow):
         #   status bar      #
         #                   #
         #####################
-        self.progress_bar.setMinimum(0)
-        self.progress_bar.setMaximum(0)
-        self.progress_bar.setMaximumWidth(g.SB_PROGRESS_BAR_WIDTH)  # Set a fixed width
-        self.progress_bar.setVisible(False)     # Hide it initially
-        self.status.addPermanentWidget(self.progress_bar)
-
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
+        
         #####################
         #                   #
         #   menu bar        #
@@ -390,7 +383,7 @@ class WindowMain(QMainWindow):
         # Check if this will mess with any calculations, confirm whether user wants to continue
         #   if continuing means archiving all impacted calculations
         reps = get_all_reps_from_run_id(self.data, runs)
-        continue_action, calcs_to_archive = check_calc_conflict(self.data, reps)
+        continue_action, calcs_to_archive = check_calc_conflict(self, self.data, reps)
         if not continue_action:
             return
  
@@ -426,12 +419,10 @@ class WindowMain(QMainWindow):
         # If there are samples, create tabbed layout
         d = self.data
 
-        
         for insert_i, w in enumerate(self.centralWidget().children()):
             if type(w) == type(QTabWidget()):
                 w.setParent(None)
                 break
-        
         self.tabs = QTabWidget()
         self.tabs.currentChanged.connect(self.tab_changed)
         self.tab_ids = []
@@ -509,7 +500,7 @@ class WindowMain(QMainWindow):
             self.tabs.addTab(w, name)
             self.tabs.setTabToolTip(i, fullname)
             self.tab_ids.append(sample[g.R_UID_SELF])
-            
+        
         self.centralWidget().layout().insertWidget(insert_i, self.tabs)  # insert tab widget to same spot previous tab widget was located (this preserves stretches, animationes, etc.)
         self.tabs.setCurrentIndex(self.current_tab)         # activate tab (this is needed to stay on same tab during ongoing use, rather than jumping to tab 0)
         applyStyles()
@@ -1238,7 +1229,7 @@ class WindowMain(QMainWindow):
 
     def delete_reps(self):
         reps = self.get_all_selected_reps()                                             # Get selected reps
-        continue_action, calcs_to_archive = check_calc_conflict(self.data, reps)        # Confirm whether user wants to continue, given this impacts calcs
+        continue_action, calcs_to_archive = check_calc_conflict(self, self.data, reps)        # Confirm whether user wants to continue, given this impacts calcs
         if not continue_action:                                                         
             return
         if self.confirm_delete_reps():                                                       # Confirm user wants to delete
@@ -1426,8 +1417,10 @@ class WindowMain(QMainWindow):
         self.process.readyReadStandardOutput.connect(self.handle_export_stdout)
         self.process.readyReadStandardError.connect(self.handle_export_stderr)
         self.process.finished.connect(self.handle_finished_export)
-        self.status.showMessage(get_text(l.SB_EXPORT_STRT, lang))
-        self.progress_bar.setVisible(True)
+        status_msg = get_text(l.SB_EXPORT_STRT, lang)
+        set_status_on_family(self, status_msg)                       #   Show export begin message
+        set_prog_on_family(self, True)
+        
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
             self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_EXPORT, self.path, destPath, str(reps)])
         else:
@@ -1462,14 +1455,20 @@ class WindowMain(QMainWindow):
     def handle_finished_export(self):
         lang = get_lang(self)
         if not self.export_fail and not self.export_error_msg:     # complete success!   
-            self.status.showMessage(get_text(l.SB_EXPORT_GOOD, lang), g.SB_DURATION)
-        elif not self.export_error_msg:                            # some reps w no data didn't export
-            self.status.showMessage(get_text(l.SB_EXPORT_WARN, lang), g.SB_DURATION_ERROR)
+            status_msg = get_text(l.SB_EXPORT_GOOD, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION)       #   Show success message
+        
             
+        elif not self.export_error_msg:                            # some reps w no data didn't export
+            status_msg = get_text(l.SB_EXPORT_WARN, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION_ERROR)       #   Show warning message
+        
         else:                                                       # error message from export process
-            self.status.showMessage(get_text(l.SB_EXPORT_ERRR, lang), g.SB_DURATION_ERROR)
+            status_msg = get_text(l.SB_EXPORT_ERRR, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION_ERROR)       #   Show error message
+            
+        set_prog_on_family(self, False)
         self.show_export_results_dialog(self.export_success, self.export_fail, self.export_error_msg)
-        self.progress_bar.setVisible(False)
         self.export_error_flag = False
         self.process = None
 
@@ -1518,8 +1517,9 @@ class WindowMain(QMainWindow):
         self.process.readyReadStandardOutput.connect(self.handle_read_stdout)
         self.process.readyReadStandardError.connect(self.handle_read_stderr)
         self.process.finished.connect(self.handle_finished_read)
-        self.status.showMessage(get_text(l.SB_LOAD_STRT, lang))
-        self.progress_bar.setVisible(True)
+        status_msg = get_text(l.SB_LOAD_STRT, lang)
+        set_status_on_family(self, status_msg)
+        set_prog_on_family(self, True)
         
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
             self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_READ, self.path])
@@ -1546,14 +1546,16 @@ class WindowMain(QMainWindow):
 
     def handle_finished_read(self):
         lang = get_lang(self)
+        set_prog_on_family(self, False)
         if self.read_error_flag:
-            self.status.showMessage(get_text(l.SB_LOAD_ERRR, lang), g.SB_DURATION)
+            status_msg = get_text(l.SB_LOAD_ERRR, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION)
         else:
-            self.status.showMessage(get_text(l.SB_LOAD_GOOD, lang), g.SB_DURATION)
-            self.set_text()                # sets text and updates window
-            setWsEnabled(self.buts, True)                                   #   Enable buttons
+            status_msg = get_text(l.SB_LOAD_GOOD, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION)
+            self.set_text()                                         # sets text and updates window
+            setWsEnabled(self.buts, True)                           #   Enable buttons
         self.update_file_last_modified()
-        self.progress_bar.setVisible(False)
         self.read_error_flag = False
         self.process = None
         
@@ -1578,8 +1580,10 @@ class WindowMain(QMainWindow):
         self.process.readyReadStandardOutput.connect(self.handle_save_stdout)
         self.process.readyReadStandardError.connect(self.handle_save_stderr)
         self.process.finished.connect(partial(self.handle_finished_save, onSuccess, onError))
-        self.status.showMessage(get_text(l.SB_SAVE_STRT, lang))
-        self.progress_bar.setVisible(True)
+        
+        status_msg = get_text(l.SB_SAVE_STRT, lang)
+        set_status_on_family(self, status_msg)
+        set_prog_on_family(self, True)
 
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
             self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_SAVE, self.path, saveType, str(params)])
@@ -1608,21 +1612,24 @@ class WindowMain(QMainWindow):
 
     def handle_finished_save(self, onSuccess, onError):
         lang = get_lang(self)
+        
         try:
-            self.progress_bar.setVisible(False)                                             # Rehide the progress bar
+            set_prog_on_family(self, False)                                             # Rehide the progress bar
             self.process = None                                                             # Wipe the process from memory
             if self.save_error_flag:                                                        # If run errored
                 self.save_error_flag = False                                                #   Reset flag
-                self.status.showMessage(get_text(l.SB_SAVE_ERRR, lang), g.SB_DURATION)   #   Show error message
+                status_msg = get_text(l.SB_SAVE_ERRR, lang)
+                set_status_on_family(self, status_msg, g.SB_DURATION)                       #   Show error message
                 if onError:                                                                 #   If there is an onError callback fn
                     onError()                                                               #   run it! 
-            else:                                                                           # If the run succeeded
-                self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang), g.SB_DURATION)                            #   Show success message
+            else:                                                                           # If the run succeeded                           
+                status_msg = get_text(l.SB_SAVE_GOOD, lang)
+                set_status_on_family(self, status_msg, g.SB_DURATION)                       #   Show error message
                 self.update_file_last_modified()
                 self.update_win()                                                           #   Update main window with new data
                 if onSuccess:                                                               #   If there is an onSuccess callback fn
                     onSuccess()                                                             #   run it!
-                                                                     
+                
         except Exception as e:
             print(e)
 
