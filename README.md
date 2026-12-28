@@ -26,8 +26,9 @@ All installers linked here are compatible with **Windows 10** and **Windows 11**
 *We are still working on the features in our first stable release (and finding safe new homes for the many bugs that we encounter along the way). We aim to have it up by the middle of 2027. Please check back!*
 
 ### Test releases
-- [Version 0.2](https://drive.google.com/file/d/1FdVPavv_b1hBFR1BqmzhgKYj29sY_EzB/view?usp=sharing) [Released: 06 Sep 2026] [Windows 10 & 11] (for beta testing)
-- [Version 0.1](https://drive.google.com/file/d/1nNlRlT18m9fjE4lZMUhPBckaFG3FSlIe/view?usp=sharing) [Released: 28 Apr 2026] [Windows 10 & 11]  (for alpha testing, please let us know if you find bugs!)
+- [Version 0.3](https://drive.google.com/drive/folders/17l1YtfDw9IcV_CO4LPt70jez0l7riX6G?usp=sharing) [Released: 28 Dec 2026] [Windows 10 & 11] (for beta testing)
+- [Version 0.2](https://drive.google.com/drive/folders/1AY0mwVTNipNxfJ7OuLQc5AlrExv7rn1L?usp=sharing) [Released: 06 Sep 2026] [Windows 10 & 11] (for beta testing)
+- [Version 0.1](https://drive.google.com/drive/folders/1Qs-e9ynblgalU447MBgnlwXSQDbno6wR?usp=sharing) [Released: 28 Apr 2026] [Windows 10 & 11]  (for alpha testing, please let us know if you find bugs!)
 
 ### Running with python
 This software ought to be able to be run on any operating system with python (although we haven't tested them all, so fair warning, there may be bugs!). It requires python 3.12 or above. We recommend avoiding virtual machines to avoid headaches with USB and port communications. But this software is free to use, so you are welcome to make your own decisions :) To run with python, follow these steps:
