@@ -62,6 +62,8 @@ venv.bak/
 venvdeb/
 
 # Executables
-
+external/process.exe
 
 # User files
+.ovs
+.ovm
