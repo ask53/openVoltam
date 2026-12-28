@@ -82,7 +82,8 @@ Follow these instructions if you want to build this python code into a Windows .
 2. Use PyInstaller to convert process.py into executable (cd into processes, run: `py -m PyInstaller process.spec`)
 3. Move process.exe into 'external' folder
 4. In global_scripts > ov_globals.py ajust to make sure async processes are running thru process.exe (comment out `PROC_RUN_FROM = PROC_RUN_FROM_PYTHON` and uncomment `PROC_RUN_FROM = PROC_RUN_FROM_EXE`)
-5. Run OpenVoltam.py, check async processes. If they work, continue. Otherwise, debug.
+5. Update `VERSION` and `RELEASE` variables in `global_scripts > ov_globals.py`
+6. Run OpenVoltam.py, check async processes. If they work, continue. Otherwise, debug.
 
 #### Create executable to launch OpenVoltam
 5. Use PyInstaller to convert OpenVoltam.py into executable (`py -m PyInstaller OpenVoltam.spec`)
