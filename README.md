@@ -78,20 +78,20 @@ The text for this project is in two separate files. BOTH must be translated for 
 
 To submit a translation, modify both files according to the instructions found in the top comments of ov_lang.py
 
-## Building from python repository --> Windows executable --> Windows Installer
+### Building from python repository --> Windows executable --> Windows Installer
 Follow these instructions if you want to build this python code into a Windows .exe file (uses PyInstaller to build .exe files for both the main process and the asynchronous processes) and step 8 to use InstallForce create a Microsoft Installer file that can be distributed.
 
-### Create executable for async processes
+#### Create executable for async processes
 1. Reset the settings.txt file to default values
 2. Use PyInstaller to convert process.py into executable (cd into processes, run: `py -m PyInstaller process.spec`)
 3. Move process.exe into 'external' folder
 4. In global_scripts > ov_globals.py ajust to make sure async processes are running thru process.exe (comment out `PROC_RUN_FROM = PROC_RUN_FROM_PYTHON` and uncomment `PROC_RUN_FROM = PROC_RUN_FROM_EXE`)
 5. Run OpenVoltam.py, check async processes. If they work, continue. Otherwise, debug.
 
-### Create executable to launch OpenVoltam
+#### Create executable to launch OpenVoltam
 5. Use PyInstaller to convert OpenVoltam.py into executable (`py -m PyInstaller OpenVoltam.spec`)
 6. In OpenVoltam > _internal, copy the 'external' folder. Paste it into the 'OpenVoltam' folder
 7. Run OpenVoltam.exe and test
 
-### Create installer
+#### Create installer
 8. Use InstallForge to bundle this into an installer that can be distributed
