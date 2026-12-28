@@ -72,11 +72,7 @@ This software ought to be able to be run on any operating system with python (al
 This project uses a version of IO Rodeo's potentiostat library that is not yet available on PyPi. (Note that there is no "potentiostat" package listed in the  requirements.txt file, even though it IS required to run OpenVoltam). The potentiostat library is only necessary for actually sending instructions to and receiving data from a device, not for running the rest of the GUI. So if you want to develop the interface but don't need to actually run tests, you are welcome to install the version on PyPi (`pip install iorodeo-potentiostat`) and roll with that, although you may not be able to actually connect to a potentiostat device. If you do want to install the same version of the potentiostat library that this project uses to actually work with a device, follow step [6ii] in the [Runing with python](https://github.com/ask53/openVoltam/blob/main/README.md#running-with-python) section above. 
 
 ### Translations
-The text for this project is in two separate files. BOTH must be translated for an additional language to appear in OpenVoltam. They are:
-1. global_scripts > ov_lang.py (this is the main lanuage file that covers all of openVoltam EXCEPT external processes)
-2. processes > proc_lang.py (this contains the text used only by external processes)
-
-To submit a translation, modify both files according to the instructions found in the top comments of ov_lang.py
+The text for this project is contained in the file global_scripts > ov_lang.py. To translate openVoltam to an additional language, see instructions in the heade comments of that file. Thanks for making this software more widely accessible! 
 
 ### Building from python repository --> Windows executable --> Windows Installer
 Follow these instructions if you want to build this python code into a Windows .exe file (uses PyInstaller to build .exe files for both the main process and the asynchronous processes) and step 8 to use InstallForce create a Microsoft Installer file that can be distributed.
