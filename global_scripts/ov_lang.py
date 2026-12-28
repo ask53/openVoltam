@@ -2,9 +2,11 @@
 lang.py
 
 This is the language file. It contains all the translations of
-OpenVoltam. All are downloaded together for all users.
+OpenVoltam EXCEPT for those used in external processes. All 
+languages are downloaded together for all users (at least for
+now until it becomes prohibitively big!)
 
-To add new language/translation:
+To add translations for an additional language:
 
 1. add a key: value pair to LANGS where the key is the name of 
 the language in its own language/script and the value is a 
@@ -833,12 +835,6 @@ MTH_HEAD_MODIFY = {'eng': 'Modify method',
 # Method name field
 MTH_NAME = {'eng': 'Method name',
             'esp': 'Nombrar el método'}
-            
-# Save buttons
-
-
-
-
 
 # Tab names
 MTH_TABS = [{'eng': 'Configuration',
@@ -847,8 +843,6 @@ MTH_TABS = [{'eng': 'Configuration',
              'esp': 'Análisis'},
             {'eng': 'Calculation',
              'esp': 'Cálculos'}]
-
-
 
 
 #########################
@@ -952,15 +946,12 @@ MTH_DISP_SIGNAL= {'eng': 'Collecting SIGNAL',
 MTH_DISP_BACKGROUND = {'eng': 'Collecting BACKGROUND',
                        'esp': 'Se recolecta LA BASE'}                     
 
-
 # GROUP: Chart buttons (see Tooltip section for rest)
-
 MTH_BTN_ADD = {'eng': 'Add new step',
                'esp': 'Agregar etapa nueva'}
 MTH_BTN_EDIT = {'eng': 'Edit step',
                 'esp': 'Modificar etapa'}
 MTH_BTN_CANCEL = DIALOG_DISC_BUT_CNCL   
-
 
 
 #########################
@@ -1058,7 +1049,6 @@ MTH_DLG_ERROR_SG_ORDER = {'eng': 'The Savitzky-Golay order must be smaller than 
 MTH_DLG_ERROR_DL = {'eng': 'No detection limit has been set (Calculation tab).\nAre you sure you want to continue?',
                     'esp': 'No se ha fijado una límite de medición (Cálculos).\n¿Quiere proceder?'}
 
-
 #################################
 #                               #
 #  Embed: Std. Add Fitter Plot  #
@@ -1112,76 +1102,64 @@ LRD_TIME = {'eng': 'Time [s]',
             'esp': 'Tiempo [s]'}
       
 
+#################################
+#                               #           
+#   Process: EXPORT             #
+#                               #
+#################################
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-'''
-
-
-# Window: edit sweep configuration
-c_edit_header_edit = ['Edit method: ', 'Editar los ajustes de voltametría']
-c_edit_header_new = ['New method: ', 'Ajuste de voltametría nueva']
-c_edit_header_view = ['View method: ', 'TEXTO']
-
-# Window: main
-s_view_info = ['View info','Ver datos']
-s_edit_info = ['Edit info','Modificar datos']
-r_rep_abbrev = ['Rep.', 'TEX']
-
-# Window: run configuration
-rc_window_title = ['Configure run','TEXTO']
-rc_type_blank = ['Blank','TEXTO']
-rc_type_sample = ['Sample','TEXTO']
-rc_type_stdadd = ['Standard addition','TEXTO']
-rc_select = ['Select...','TEXTO']
-rc_types = {
-    g.R_TYPE_BLANK: ['Blank','TEXTO'],
-    g.R_TYPE_SAMPLE: ['Sample','TEXTO'],
-    g.R_TYPE_STDADD: ['Standard Addition','TEXTO'],
-    }
-
-# Window: sweep profile builder/editer
-sp_types = {
-    g.M_CONSTANT: ['Voltage: constant','TEXTO'],
-    g.M_RAMP: ['Voltage: ramp','TEXTO']
-    }
-sp_add_step = ['Add step','TEXTO']
-sp_edit_step = ['Edit step','TEXTO']
-sp_add_btn = ['Add','TEXTO']
-sp_edit_btn = ['Apply edits','TEXTO']
-
-# Window: run
-r_window_title = ['Run viewer','TEXTO']
-
-
-
-#Alerts
-alert_header = ['Alert!', '¡Alerta!']
-alert_s_edit_name = ['The name is too short.\nPlease enter a sample name that contains at least three characters.','El nombre es demaciado corto.\nFavor de ingresar un nombre de la muestra que contiene al menos tres carácteres.']
-#alert_s_edit_save_error = ['There was and issue saving the file, please try again.','Había un error en el proceso de guardar el archivo. Favor de intentar otra vez.']
-# File system navigation
-filetype_sample_lbl = ['OpenVoltam Sample', 'Muestra de OpenVoltam']
-filetype_sp_lbl = ['OpenVoltam Profile', 'Perfíl de OpenVoltam']
-
-
-'''
-
+EX_FILENAME = {'eng': 'ov-export',
+               'esp': 'exportado-ov'}
+EX_TITLE = {'eng': 'OpenVoltam Export File',
+            'esp': 'Archivo exportado de OpenVoltam'}
+EX_SESH = WEL_SESH            
+EX_S_INFO = {'eng': 'Sample info',
+             'esp': 'Sobre la muestra'}
+EX_R_INFO = {'eng': 'Run/rep info',
+             'esp': 'Sobre la medición y repetición'}     
+EX_RUNID = {'eng': 'Run ID',
+            'esp': 'No. de medición'}
+EX_REPID = {'eng': 'Rep ID',
+            'esp': 'No. de repetición'}  
+EX_DEV = RCF_DEVC    
+EX_TYPE = MAI_TAB_RUN_TYPE
+EX_SAMPLE_VSAM = {'eng': 'Sample volume',
+                  'esp': 'Volumen de muestra'}
+EX_SAMPLE_VTOT = {'eng': 'Total volume',
+                  'esp': 'Volumen total'}
+EX_STDADD_VSTD = {'eng': 'Volume standard added',
+                  'esp': 'Volumen de concentrato agregado'}
+EX_STDADD_CSTD = {'eng': 'Standard concentration',
+                  'esp': 'Concentración del concentrato'}
+EX_R_NOTE = {'eng': 'Run notes',
+             'esp': 'Notas sobre la medición'}
+EX_A_TITLE = {'eng': 'Rep analysis',
+              'esp': 'Análisis de la repetición'}
+EX_NOA_1 = {'eng': 'NO',
+            'esp': 'NO'}
+EX_NOA_2 = {'eng': 'ANALYSIS',
+            'esp': 'HAY'}
+EX_NOA_3 = {'eng': 'AVAILABLE',
+            'esp': 'ANÁLISIS'}            
+EX_A_PEAK_X = {'eng': 'Peak x',
+               'esp': 'X de la cima'}
+EX_A_PEAK_Y = {'eng': 'Peak y',
+               'esp': 'Y de la cima'}
+EX_A_PT1_X = {'eng': 'Left basepoint x',
+              'esp': 'X del límite bajo de la base'}
+EX_A_PT1_Y = {'eng': 'Left basepoint y',
+              'esp': 'Y del límite bajo de la base'}
+EX_A_PT2_X = {'eng': 'Right basepoint x',
+              'esp': 'X del límite alto de la base'}
+EX_A_PT2_Y = {'eng': 'Right basepoint y',
+              'esp': 'Y del límite alto de la base'}
+EX_DATA_SIG = {'eng': 'Data: SIGNAL',
+               'esp': 'Datos: SEÑAL'}
+EX_DATA_BCK = {'eng': 'Data: BACKGROUND',
+               'esp': 'Datos: FONDO'}
+EX_NOD_1 = EX_NOA_1
+EX_NOD_2 = {'eng': 'DATA',
+            'esp': 'HAY'}
+EX_NOD_3 = {'eng': 'AVAILABLE',
+            'esp': 'DATOS'}    
+               

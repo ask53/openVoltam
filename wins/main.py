@@ -1422,9 +1422,9 @@ class WindowMain(QMainWindow):
         set_prog_on_family(self, True)
         
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
-            self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_EXPORT, self.path, destPath, str(reps)])
+            self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_EXPORT, self.path, destPath, str(reps), lang])
         else:
-            self.process.start(g.PROC_SCRIPT, [g.PROC_TYPE_EXPORT, self.path, destPath, str(reps)])            
+            self.process.start(g.PROC_SCRIPT, [g.PROC_TYPE_EXPORT, self.path, destPath, str(reps), lang])            
 
     def handle_export_stdout(self):
         print('normal msg!')

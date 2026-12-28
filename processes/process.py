@@ -16,6 +16,7 @@ from os.path import exists
 sys.path.append(getcwd()) # current working directory must be appended to path for custom ("ov_") imports
 
 from global_scripts import ov_globals as g
+from global_scripts import ov_lang as l
 from global_scripts.ov_functions import (get_data_from_file,
                                            write_data_to_file,
                                            remove_data_from_layout,
@@ -24,7 +25,8 @@ from global_scripts.ov_functions import (get_data_from_file,
                                            get_sample_from_file_data,
                                            get_rep,
                                            get_v_max_abs,
-                                           round_by_unit)
+                                           round_by_unit,
+                                           get_text)
 
 from ast import literal_eval
 from csv import writer, DictWriter
@@ -70,9 +72,10 @@ def export():
     readpath = sys.argv[2]              # get path of file to read from
     writepath = sys.argv[3]             # get path of folder to write to
     tasks = literal_eval(sys.argv[4])   # cast sys.argv[4] from string to list of tuples
-    data = get_data_from_file(readpath) # read file (returns dict)
+    lang = sys.argv[5]
     
-    filename = 'ov-export'
+    data = get_data_from_file(readpath) # read file (returns dict)
+    filename = get_text(l.EX_FILENAME, lang)
     path = writepath+'/'+filename              # append filename to path
     suffix = ''
     i = 1
@@ -83,9 +86,9 @@ def export():
     try:
         with open(path, 'w', encoding='UTF8', newline='') as f:
             w = writer(f)
-            w.writerow(['--- ', 'OpenVoltam Export File', ' ---'])
+            w.writerow(['--- ', get_text(l.EX_TITLE, lang), ' ---'])
             write_n_rows(w,1,'')
-            w.writerow(['Lab session', data[g.S_NAME], ''])
+            w.writerow([get_text(l.EX_SESH, lang), data[g.S_NAME], ''])
             write_n_rows(w,1,'')
             write_n_rows(w,3,'---')
             write_n_rows(w,1,'')
@@ -98,52 +101,54 @@ def export():
                 sample = get_sample_from_file_data(data, run[g.R_UID_SAMPLE])
                 
                 # Write sample info
-                w.writerow(['---','Sample info','---'])
-                w.writerow(['Sample name', sample[g.SA_NAME], ''])
+                w.writerow(['---',get_text(l.EX_S_INFO, lang),'---'])
+                w.writerow([get_text(l.SAM_NAM, lang), sample[g.SA_NAME], ''])
                 if sample[g.SA_DATE_COLLECTED] == g.QT_DEFAULT_DATE:   
-                    w.writerow(['Date collected', '', ''])
+                    w.writerow([get_text(l.SAM_DAT, lang), '', ''])
                 else: 
-                    w.writerow(['Date collected', sample[g.SA_DATE_COLLECTED], ''])
-                w.writerow(['Location', sample[g.SA_LOC_COLLECTED], ''])
-                w.writerow(['Collected by', sample[g.SA_COLLECTED_BY], ''])
-                w.writerow(['Contact', sample[g.SA_CONTACT], ''])
-                w.writerow(['Notes', sample[g.SA_NOTES], ''])
+                    w.writerow([get_text(l.SAM_DAT, lang), sample[g.SA_DATE_COLLECTED], ''])
+                w.writerow([get_text(l.SAM_LOC, lang), sample[g.SA_LOC_COLLECTED], ''])
+                w.writerow([get_text(l.SAM_WHO, lang), sample[g.SA_COLLECTED_BY], ''])
+                w.writerow([get_text(l.SAM_CON, lang), sample[g.SA_CONTACT], ''])
+                w.writerow([get_text(l.SAM_NOT, lang), sample[g.SA_NOTES], ''])
                 write_n_rows(w,1,'')
                 
                 # Write run/rep info
-                w.writerow(['---','Run info','---'])
-                w.writerow(['Run ID', run[g.R_UID_SELF], ''])
-                w.writerow(['Rep ID', rep[g.R_UID_SELF], ''])
-                w.writerow(['Device', run[g.R_DEVICE],''])
+                w.writerow(['---',get_text(l.EX_R_INFO, lang),'---'])
+                w.writerow([get_text(l.EX_RUNID, lang), run[g.R_UID_SELF], ''])
+                w.writerow([get_text(l.EX_REPID, lang), rep[g.R_UID_SELF], ''])
+                w.writerow([get_text(l.EX_DEV, lang), run[g.R_DEVICE],''])
+                
                 runtype = run[g.R_TYPE]
-                w.writerow(['Type', runtype,''])
+                
+                w.writerow([get_text(l.EX_TYPE, lang), get_text(l.RUN_TYPES[runtype], lang),''])
                 if runtype == g.R_TYPE_SAMPLE:
-                    w.writerow(['Sample volume ',run[g.R_SAMPLE_VOL],'L'])
-                    w.writerow(['Total volume ',run[g.R_TOTAL_VOL],'L'])
+                    w.writerow([get_text(l.EX_SAMPLE_VSAM, lang), run[g.R_SAMPLE_VOL],'L'])
+                    w.writerow([get_text(l.EX_SAMPLE_VTOT, lang), run[g.R_TOTAL_VOL],'L'])
                 elif runtype == g.R_TYPE_STDADD:
-                    w.writerow(['Volume standard added',run[g.R_STD_ADDED_VOL],'L'])
-                    w.writerow(['Standard concentration',run[g.R_STD_CONC],'mg/L'])
-                w.writerow(['Run notes',run[g.R_NOTES],''])
+                    w.writerow([get_text(l.EX_STDADD_VSTD, lang),run[g.R_STD_ADDED_VOL],'L'])
+                    w.writerow([get_text(l.EX_STDADD_CSTD, lang),run[g.R_STD_CONC],'mg/L'])
+                w.writerow([get_text(l.EX_R_NOTE, lang),run[g.R_NOTES],''])
                 write_n_rows(w,1,'')
                 
                 # Write analysis
                 a = rep[g.R_ANALYSIS]
-                w.writerow(['---','Run analysis','---'])
+                w.writerow(['---',get_text(l.EX_A_TITLE, lang),'---'])
                 if not a:
-                    w.writerow(['NO','DATA','AVAILABLE'])
+                    w.writerow([get_text(l.EX_NOA_1, lang),get_text(l.EX_NOA_2, lang),get_text(l.EX_NOA_3, lang)])
                 else:
                     try:
-                        w.writerow(['Peak x', round_by_unit(a[g.A_PEAK_X], g.SF_V), 'V'])
-                        w.writerow(['Peak y', round_by_unit(a[g.A_PEAK_Y], g.SF_mA), 'mA'])
-                        w.writerow(['Peak height over baseline',round_by_unit(a[g.A_PEAK_HEIGHT], g.SF_mA), 'mA'])
-                        w.writerow(['Left basepoint x',round_by_unit(a[g.A_BASE_0_X], g.SF_V),'V'])
-                        w.writerow(['Left basepoint y',round_by_unit(a[g.A_BASE_0_Y], g.SF_mA), 'mA'])
-                        w.writerow(['Right basepoint x',round_by_unit(a[g.A_BASE_1_X], g.SF_V),'V'])
-                        w.writerow(['Right basepoint y',round_by_unit(a[g.A_BASE_1_Y], g.SF_mA), 'mA'])
-                        w.writerow(['Left max derivative',round_by_unit(a[g.A_DERIV_LEFT], g.SF_V),'mA/V'])
-                        w.writerow(['Right max derivative', round_by_unit(a[g.A_DERIV_RIGHT], g.SF_V),'mA/V'])
-                        w.writerow(['Mean max derivative', round_by_unit(a[g.A_DERIV_MEAN], g.SF_V),'mA/V'])
-                        w.writerow(['Peak area', round_by_unit(a[g.A_AREA], g.SF_V),'mA*V'])
+                        w.writerow([get_text(l.EX_A_PEAK_X, lang), round_by_unit(a[g.A_PEAK_X], g.SF_V), 'V'])
+                        w.writerow([get_text(l.EX_A_PEAK_Y, lang), round_by_unit(a[g.A_PEAK_Y], g.SF_mA), 'mA'])
+                        w.writerow([get_text(l.ANA_C_TYPES[g.C_TYPE_PEAKBASE], lang), round_by_unit(a[g.A_PEAK_HEIGHT], g.SF_mA), 'mA'])
+                        w.writerow([get_text(l.EX_A_PT1_X, lang),round_by_unit(a[g.A_BASE_0_X], g.SF_V),'V'])
+                        w.writerow([get_text(l.EX_A_PT1_Y, lang),round_by_unit(a[g.A_BASE_0_Y], g.SF_mA), 'mA'])
+                        w.writerow([get_text(l.EX_A_PT2_X, lang),round_by_unit(a[g.A_BASE_1_X], g.SF_V),'V'])
+                        w.writerow([get_text(l.EX_A_PT2_Y, lang),round_by_unit(a[g.A_BASE_1_Y], g.SF_mA), 'mA'])
+                        w.writerow([get_text(l.ANA_C_TYPES[g.C_TYPE_SLOPE_L], lang),round_by_unit(a[g.A_DERIV_LEFT], g.SF_V),'mA/V'])
+                        w.writerow([get_text(l.ANA_C_TYPES[g.C_TYPE_SLOPE_R], lang), round_by_unit(a[g.A_DERIV_RIGHT], g.SF_V),'mA/V'])
+                        w.writerow([get_text(l.ANA_C_TYPES[g.C_TYPE_SLOPE_AVG], lang), round_by_unit(a[g.A_DERIV_MEAN], g.SF_V),'mA/V'])
+                        w.writerow([get_text(l.ANA_C_TYPES[g.C_TYPE_AREA], lang), round_by_unit(a[g.A_AREA], g.SF_V),'mA*V'])
                     except Exception as e:
                         write_data(e)
                         write_error(e)
@@ -151,13 +156,13 @@ def export():
                 
                 # Write signal data
                 repData = rep[g.R_DATA]
-                w.writerow(['---','Data: SIGNAL','---'])
-                write_data_for_export(f, w, repData)
+                w.writerow(['---',get_text(l.EX_DATA_SIG, lang),'---'])
+                write_data_for_export(f, w, repData, lang)
                 
                 # Write background data
                 bckData = rep[g.R_BACKGROUND]
-                w.writerow(['---','Data: BACKGROUND','---'])
-                write_data_for_export(f, w, bckData)
+                w.writerow(['---',get_text(l.EX_DATA_BCK, lang),'---'])
+                write_data_for_export(f, w, bckData, lang)
                
                 write_n_rows(w,3,'---')
                 write_n_rows(w,1,'')
@@ -172,9 +177,9 @@ def write_n_rows(w, n, content):
     for i in range(0,n):
         w.writerow([content,content,content])
         
-def write_data_for_export(file, w, data):
+def write_data_for_export(file, w, data, lang):
     if not data:
-        w.writerow(['NO','DATA','AVAILABLE'])
+        w.writerow([get_text(l.EX_NOD_1, lang),get_text(l.EX_NOD_2, lang),get_text(l.EX_NOD_3, lang)])
     else:
         keys = list(data[0].keys())
         wd = DictWriter(file, fieldnames=keys)  # Tell the writer we are writing from a dictionary with 'keys' as headers
@@ -670,7 +675,16 @@ def device_is_connected(port):
         if resp:                            # If we're still connected, great! 
             return resp
     for port in serial.tools.list_ports.comports(): # If not: try to connect: loop thru all serial ports with connections
+        ########################
+        #
+        #   CHANGE THIS NEXT LINE SO THAT IT LOOKS FOR THE DESIRED DEVICES
+        #   - ADD KEY-VALUE PAIR TO EACH DEVICE IN devices.py THAT CONTAIN A TUPLE OF NAMES THAT THAT DEVICE MAY USE TO IDENTIFY ITSELF
+        #   - PASS THE DEVICE NAME TO THE RUN FUNCTION HERE IN process.py
+        #   - USE THE DEVICE NAME TO LOOKUP THE TUPLE, AND USE FIRST DEVICE WITH NAME THAT MATCHES ONE OF THOSE IN THE TUPLE IN FOLLOWING CONDITIONAL
+        #
         if 'USB Serial Device' in port.description or 'ItsyBitsy' in port.description: # if the device name contains "USB Serial Device" or "ItsyBitsy M4"
+            #
+            ################################################################################################################################################################
             resp = connect_to_device(port.device)
             if resp:                                # Try to connect to it, if so, great!
                 return resp 

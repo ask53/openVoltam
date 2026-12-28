@@ -205,13 +205,6 @@ def get_text(strs, lang):
 def txt(obj, strings_dict=None, lang=None, s=None):
     """Takes in a PyQt object (QLabel, QAction, etc.) that has a setText() method.
     sets the text of the object to the provided text in the provided language"""
-    
-    
-    
-    '''print(obj)
-    if strings_dict and lang:
-        s = get_text(strings_dict, lang)    
-    print('a')'''  
     if not strings_dict:
         return
     if not lang:
