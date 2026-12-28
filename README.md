@@ -78,7 +78,7 @@ The text for this project is contained in the file `global_scripts > ov_lang.py`
 Follow these instructions if you want to build this python code into a Windows .exe file (uses PyInstaller to build .exe files for both the main process and the asynchronous processes) and step 8 to use InstallForce create a Microsoft Installer file that can be distributed.
 
 #### Create executable for async processes
-1. Reset the settings.txt file to default values
+1. Reset the `external > settings.txt` file to default values
 2. Use PyInstaller to convert process.py into executable (cd into processes, run: `py -m PyInstaller process.spec`)
 3. Move process.exe into 'external' folder
 4. In global_scripts > ov_globals.py ajust to make sure async processes are running thru process.exe (comment out `PROC_RUN_FROM = PROC_RUN_FROM_PYTHON` and uncomment `PROC_RUN_FROM = PROC_RUN_FROM_EXE`)
