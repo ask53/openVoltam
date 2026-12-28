@@ -738,10 +738,11 @@ class WindowCalculate(QMainWindow):
         lang = get_lang(self)
         title = get_text(l.DIALOG_DEL_TTL, lang)
         msg = get_text(l.DIALOG_DEL_CLC_MSG, lang)
-        text, ok = QInputDialog.getText(self, title, msg)
-        if ok:
-            if text == get_text(l.DIALOG_DEL_KEY, lang):
-                return True
+        
+        delete = confirmDeleteInputDialog(self, title, msg).exec()
+        
+        if delete:
+            return True
         return False
 
     def load_sample_runs(self, run_list):

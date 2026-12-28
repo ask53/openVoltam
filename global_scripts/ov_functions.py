@@ -11,7 +11,7 @@ from global_scripts import ov_globals as g
 from global_scripts import ov_lang as l
 
 from PyQt6.QtCore import Qt 
-from PyQt6.QtGui import QAction
+from PyQt6.QtGui import QAction, QValidator
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -24,7 +24,8 @@ from PyQt6.QtWidgets import (
     QFrame,
     QFileDialog,
     QGroupBox,
-    QProgressBar
+    QProgressBar,
+    QInputDialog
 )
 
 def encodeCustomName(custom_name):
@@ -687,7 +688,7 @@ def set_status_on_family(self, msg, duration=False):
         self.status.showMessage(msg)
     if type(self.children) == type([]):                 # If window hsa children
         for child in self.children:                     # loop thru all children               
-            set_status_on_family(child, msg, duration)  # Call this same method for each child
+            set_status_on_family(child, msg, duration)  # Call this same method for each child   
 
 
 # Classes!
@@ -783,7 +784,55 @@ class locateFileMessageBox(QMessageBox):
         but_canc = self.button(QMessageBox.StandardButton.Discard)
         but_canc.setText("Close")       
 
+class confirmDeleteInputDialog(QInputDialog):
+    '''A dialog for confirming deletion that requires
+    the user to type 'DELETE' in their language to
+    confirm. The 'Ok' button doesn't activate until the
+    valid string has been exactly entered. If 'Cancel'
+    or the 'X' button are pressed, it returns False. If the
+    correct deletion string is typed, returns True.'''
+    
+    def __init__(self, parent, title, msg): 
+        super().__init__()
+        self.parent = parent
+        self.lang = get_lang(self.parent)
+        self.setWindowTitle(title)
+        self.setLabelText(msg)
+        self.setCancelButtonText(get_text(l.CANCEL, self.lang))
+        self.setOkButtonText(get_text(l.DIALOG_OK, self.lang))
+        
+        self.btnStyleActive = 'QPushButton {background-color: #FAFAFA; color: #111111;}'
+        self.btnStyleInactive = 'QPushButton {background-color: #DDDDDD; color: #6F6F6F;}'
+        
+        self.okBtn, self.cancelBtn = self.findChildren(type(QPushButton()))
+        
+        self.activate_btn(self.cancelBtn)
+        self.deactivate_btn(self.okBtn)
+        
+        self.textValueChanged.connect(self.validate)
 
+    def deactivate_btn(self, btn):
+        btn.setEnabled(False)
+        btn.setStyleSheet(self.btnStyleInactive)
+    
+    def activate_btn(self, btn):
+        btn.setEnabled(True)
+        btn.setStyleSheet(self.btnStyleActive)
+        
+    def validate(self):
+        if self.textValue() == get_text(l.DIALOG_DEL_KEY, self.lang):
+            self.activate_btn(self.okBtn)
+        else:
+            self.deactivate_btn(self.okBtn)
+    
+
+    
+        
+        
+    '''def event(self, event):
+        print(event.type())
+        event.accept()
+        return False'''
         
     
     

@@ -135,7 +135,7 @@ DIALOG_DISC_BUT_CNCL = {'eng': 'Cancel',
 DIALOG_DEL_TTL = {'eng': 'Confirm delete',
                       'esp': 'Confirmar borrar'}
 DIALOG_DEL_CLC_MSG = {'eng': 'This will permanently delete all selected calculations.\n\nIf you are sure you want to delete, type DELETE below.',
-                      'esp': 'Esto borrará todos los cálculos de manera permanente.\n\nPara confirmar, favor de teclear BORRAR aquí.'}
+                      'esp': 'Esto borrará todos los cálculos seleccionados de manera permanente.\n\nPara confirmar, favor de teclear BORRAR aquí.'}
 DIALOG_DEL_MAI_TTL = {'eng': 'Confirm delete: ',
                       'esp': 'Confirmar borrar: '}
 DIALOG_DEL_MAI_REP_MSG = {'eng': 'This will permanently delete all configurations and data associated with the selected runs or replicates.\n\nIf you are sure you want to delete, type DELETE below.',

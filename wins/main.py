@@ -462,34 +462,34 @@ class WindowMain(QMainWindow):
             
             if desc:
                 v.addWidget(lbl_desc)
+                
+            v.addWidget(QHLine())
+            v.addStretch()
 
             s_id = sample[g.R_UID_SELF]
             if s_id in samples_with_calcs:                                      # if this sample has calculations
                 w_res = WindowCalculate(self, g.WIN_MODE_EMBED, sample_id=s_id) # Add embedded calc results
-                v.addWidget(QHLine())
                 v.addWidget(w_res)
-            v.addStretch()
             
             w0 = QWidget()
             w0.setLayout(v)
             color_index = i%7
             w0.setObjectName('sample-'+str(color_index))
             
+            
+            w = QSplitter()
+            w.setChildrenCollapsible(False)
+            w.setOrientation(Qt.Orientation.Horizontal)
+            w.addWidget(w0)
+            
             # IF there are runs, setup sample tree
             runs = get_runs_in_sample(self.data, s_id)
             if runs:
                 w_cust=self.widgetize_runs(s_id)
-                w = QSplitter()
-                w.setChildrenCollapsible(False)
-                w.setOrientation(Qt.Orientation.Horizontal)
-                w.addWidget(w0)
                 w.addWidget(w_cust)
             else:                       # if there are not runs
-                h1 = QHBoxLayout()
-                h1.addWidget(w0)
-                h1.addStretch()
-                w = QWidget()
-                w.setLayout(h1)
+                w.addWidget(QWidget())  # Add a placeholder widget to otherside of splitter
+
             tabname_len = 12
             fullname = sample[g.SA_NAME]
             if len(fullname) <= tabname_len:
@@ -1241,23 +1241,25 @@ class WindowMain(QMainWindow):
         lang = get_lang(self)
         title = get_text(l.DIALOG_DEL_TTL, lang)
         msg = get_text(l.DIALOG_DEL_MAI_REP_MSG, lang)
-        text, ok = QInputDialog.getText(self, title, msg)
-
-        if ok:
-            if text == get_text(l.DIALOG_DEL_KEY, lang):
-                return True
+        
+        delete = confirmDeleteInputDialog(self, title, msg).exec()
+        
+        if delete:
+            return True
         return False
+
 
     def confirm_delete_sample(self, sample_name):
         lang = get_lang(self)
         title = get_text(l.DIALOG_DEL_MAI_TTL, lang)+sample_name
         msg = get_text(l.DIALOG_DEL_MAI_MSG, lang) + sample_name + get_text(l.DIALOG_DEL_MAI_MSG_END, lang)
-        text, ok = QInputDialog.getText(self, title, msg)
-
-        if ok:
-            if text == get_text(l.DIALOG_DEL_KEY, lang):
-                return True
+        
+        delete = confirmDeleteInputDialog(self, title, msg).exec()
+        
+        if delete:
+            return True
         return False
+
         
         
 

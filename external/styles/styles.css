@@ -6,7 +6,7 @@
 
 
 /* For dev branch only, remove 
-for merging back into main! */
+for merging back into main! 
 
 QMainWindow {
 	background-color: pink;
@@ -106,6 +106,10 @@ WindowMain QScrollArea {
 	padding: 0;
 	margin: 0;
 }	
+
+WindowMain QSplitter::handle {
+	background-color: grey;
+}
 
 WindowMethod QScrollArea#profile-chart {
 	border: 1px solid grey;
