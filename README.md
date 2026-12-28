@@ -75,6 +75,7 @@ This project uses a version of IO Rodeo's potentiostat library that is not yet a
 The text for this project is in two separate files. BOTH must be translated for an additional language to appear in OpenVoltam. They are:
 1. global_scripts > ov_lang.py (this is the main lanuage file that covers all of openVoltam EXCEPT external processes)
 2. processes > proc_lang.py (this contains the text used only by external processes)
+
 To submit a translation, modify both files according to the instructions found in the top comments of ov_lang.py
 
 ## Building from python repository --> Windows executable --> Windows Installer
