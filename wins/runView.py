@@ -898,7 +898,15 @@ class WindowRunView(QMainWindow):
     def analyze(self):
         try:
             self.close()
-            self.parent.new_win_analysis(self.tasks)
+            
+            # Check which reps actually have data
+            data = get_data_from_file(self.parent.path)
+            for i, rep in reversed(list(enumerate(self.tasks))):
+                full_rep = get_rep(data, rep)
+                if not full_rep[g.R_DATA]:
+                    self.tasks.pop(i)
+            if self.tasks:
+                self.parent.new_win_analysis(self.tasks)
         except Exception as e:
             print(e)
         
