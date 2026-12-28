@@ -86,9 +86,9 @@ Follow these instructions if you want to build this python code into a Windows .
 6. Run OpenVoltam.py, check async processes. If they work, continue. Otherwise, debug.
 
 #### Create executable to launch OpenVoltam
-5. Use PyInstaller to convert OpenVoltam.py into executable (`py -m PyInstaller OpenVoltam.spec`)
-6. In OpenVoltam > _internal, copy the 'external' folder. Paste it into the 'OpenVoltam' folder
-7. Run OpenVoltam.exe and test
+7. Use PyInstaller to convert OpenVoltam.py into executable (`py -m PyInstaller OpenVoltam.spec`)
+8. In OpenVoltam > _internal, copy the 'external' folder. Paste it into the 'OpenVoltam' folder
+9. Run OpenVoltam.exe and test
 
 #### Create installer
-8. Use InstallForge to bundle this into an installer that can be distributed
+10. Use InstallForge to bundle this into an installer that can be distributed
