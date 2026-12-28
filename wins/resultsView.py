@@ -19,11 +19,11 @@ class WindowResultsView(QMainWindow):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.tasks = tasks
+        self.settings = self.parent.settings
         
-        self.setWindowTitle(self.parent.data[g.S_NAME]+' | Results Viewer')
-
-        self.voltamogram = VoltamogramPlot(self)
+        self.voltamogram = VoltamogramPlot(self, self.settings)
 
         showraw = True
         if len(tasks) > 1:
@@ -33,12 +33,22 @@ class WindowResultsView(QMainWindow):
         except Exception as e:
             print('error here in resulltsView win!')
             print(e)
+            
+            
         
+        self.set_text()
+       
         self.setCentralWidget(self.voltamogram)   
 
     def update_win(self):
         data = self.parent.data
-    
+        
+    def set_text(self):
+        lang = get_lang(self)
+        print('setting text on GRAPHER window in '+lang)
+        self.setWindowTitle(self.parent.data[g.S_NAME]+' | '+get_text(l.RVW_HEAD, lang))
+        self.voltamogram.set_text()
+        
     def event(self, event):                                 # General purpose event handler
         if event.type() == QEvent.Type.ActivationChange:    # Check if the event is changing the activation status of the window
             if self.isActiveWindow():                       #   Check whether the event *activated* the window

@@ -11,16 +11,21 @@ from global_scripts import ov_globals as g
 from global_scripts import ov_lang as l
 
 from PyQt6.QtCore import Qt 
-from PyQt6.QtGui import QAction
+from PyQt6.QtGui import QAction, QValidator
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMenu,
     QPushButton,
+    QCheckBox,
+    QComboBox,
     QMessageBox,
     QScrollArea,
     QFrame,
-    QFileDialog
+    QFileDialog,
+    QGroupBox,
+    QProgressBar,
+    QInputDialog
 )
 
 def encodeCustomName(custom_name):
@@ -194,28 +199,53 @@ def get_path_from_user(win, pathtype):
         
         
         
-        
-def txt(obj, strings_dict, lang):
+def get_text(strs, lang):
+    """Takes in a dict and a key. Returns dict[key]"""
+    return strs[lang]
+    
+def txt(obj, strings_dict=None, lang=None, s=None):
     """Takes in a PyQt object (QLabel, QAction, etc.) that has a setText() method.
     sets the text of the object to the provided text in the provided language"""
-    
-    s = strings_dict[lang]
+    if not strings_dict:
+        return
+    if not lang:
+        return
+        
     t = str(type(obj))
     objs_w_set_text = (str(type(QLabel())), 
                        str(type(QAction())), 
-                       str(type(QPushButton())))
-    objs_w_set_title = (str(type(QMenu())))
-    
+                       str(type(QPushButton())),
+                       str(type(QCheckBox())))
+    objs_w_set_title = (str(type(QMenu())),
+                        str(type(QGroupBox())))
+    objs_w_items = (str(type(QComboBox())))
+
+        
     if t in objs_w_set_text:
-        obj.setText(s)
-    elif t in objs_w_set_title:     
-        obj.setTitle(s)             
+        s = get_text(strings_dict, lang)  
+        if s: obj.setText(s)
+    elif t in objs_w_set_title:
+        s = get_text(strings_dict, lang)
+        if s: obj.setTitle(s)    
+    elif t in objs_w_items:
+        for i in range(0, obj.count()):
+            data = obj.itemData(i)
+            s = get_text(strings_dict[data], lang)
+            if s:
+                obj.setItemText(i, s)
                                     
                                     
+                                   
                                     
                                     
-                                    
-                                    
+def get_rep_num(rep_id):
+    return rep_id.split(g.R_REPLICATE_UID_PREFIX)[-1]
+
+def get_run_num(run_id):
+    return run_id.split(g.R_RUN_UID_PREFIX)[-1]
+    
+def get_calc_num(calc_id):
+    return calc_id.split(g.C_UID_PREFIX)[-1]
     
 
 def get_data_from_file(path):
@@ -458,20 +488,22 @@ def html_escape(s):
     s = s.replace("'", "&#39;")
     return s
 
-def get_relay_text(name, i):
+def get_relay_text(win, name, i):
+    lang = get_lang(win)
     if name == "":
-        return 'device '+str(i+1)
+        return get_text(l.MTH_EXTDEV_PLACEHOLDER, lang)+str(i+1)
     return name
 
-def show_warning(title, msg):
-    confirm = warningMessageBox(title, msg)
+def show_warning(win, title, msg):
+    parent = win
+    confirm = warningMessageBox(parent, title, msg)
     resp = confirm.exec()
-    if resp == QMessageBox.StandardButton.Cancel:
+    if resp == QMessageBox.StandardButton.Ok:
         return True
     return False
 
 
-def check_analysis_conflict(data, reps_to_change):
+def check_analysis_conflict(win, data, reps_to_change):
     """ Takes in data (current data of sample) and list of reps_to_change in the form
     [(run-x1, rep-y1), (run-x2, rep-y2), ... , (run-xn, rep-xn)]. IF any of the reps that
     are being changed have any analyses, it asks the user what they would like to do
@@ -481,11 +513,13 @@ def check_analysis_conflict(data, reps_to_change):
         (continue, List of calculation in conflict)
     Where
         continue == True if either there are no calculations in conflict OR the user
-            wants to archive the conflicting calculations and
+            wants to delete the conflicting analyses and
         continue == False if the user selects to "cancel" the operation that would have
             produced the conflict.
         List of calculations in conflict is a list of all calcs with conflicts in the form:
             [calc-id1, calc-id2, ... , calc-idn]"""
+    lang = get_lang(win)
+    
     # Make list of reps that have analyses
     reps_in_conflict = []
     for rep_tuple in reps_to_change:
@@ -498,12 +532,15 @@ def check_analysis_conflict(data, reps_to_change):
         return True, []
 
     # If there IS a conflict, ask the user about it
-    title = 'Erase analyses?'
-    body = 'This action changes settings that are used in analyses.\nTo continue with this action requires erasing analyses for the following reps:'
-    for rep in reps_in_conflict:
-        body = body + '\n   - ' + str(rep[0])+', '+str(rep[1])
-    body = body + '\nWould you like to continue?'
-    resp = confirmMessageBox(title, body).exec()
+    title = get_text(l.DIALOG_DEL_ANLYS_TTL, lang)
+    body = get_text(l.DIALOG_DEL_ANLYS_1, lang)
+    for task in reps_in_conflict:
+        run_n = get_run_num(task[0])
+        rep_n = get_rep_num(task[1])
+        body = body + '\n   - ' + get_text(l.MAI_TAB_RUN_ABRV, lang)+run_n+', '+get_text(l.MAI_TAB_REP_ABRV, lang)+rep_n
+    body = body + get_text(l.DIALOG_DEL_ANLYS_2, lang)
+    ok_msg = get_text(l.DIALOG_DEL_ANLYS_OK, lang)
+    resp = confirmMessageBox(title, body, lang, ok_msg).exec()
 
     # If user says 'cancel'
     if resp == QMessageBox.StandardButton.Cancel:
@@ -513,7 +550,7 @@ def check_analysis_conflict(data, reps_to_change):
     return True, reps_in_conflict
 
 
-def check_calc_conflict(data, reps_to_change):
+def check_calc_conflict(win, data, reps_to_change):
     """ Takes in data (current data of sample) and list of reps_to_change in the form
     [(run-x1, rep-y1), (run-x2, rep-y2), ... , (run-xn, rep-xn)]. IF any of the reps that
     are being changed are also present in any calculations, it asks the user what they
@@ -530,6 +567,8 @@ def check_calc_conflict(data, reps_to_change):
             [calc-id1, calc-id2, ... , calc-idn]"""
     
     # Make list of active (unarchived) calcs that use the reps in reps_to_change
+    lang = get_lang(win)
+    
     calcs_in_conflict = []
     for calc in data[g.S_PROCESSED]:
         if not calc[g.C_ARCHIVED]:
@@ -550,12 +589,14 @@ def check_calc_conflict(data, reps_to_change):
         return True, []
 
     # If there IS a conflict, ask the user about it
-    title = 'Archive check'
-    body = 'This action modifies replicates that are used in calculations.\nTo continue with this action requires archiving the following calculations:'
+    title = get_text(l.DIALOG_ARCH_CLCS_TTL, lang)
+    body = get_text(l.DIALOG_ARCH_CLCS_1, lang)
     for calc in calcs_in_conflict:
-        body = body + '\n   - ' + str(calc)
-    body = body + '\nWould you like to continue?'
-    resp = confirmMessageBox(title, body).exec()
+        calc_n = get_calc_num(calc)
+        body = body + '\n   - ' + get_text(l.CLC_CALC_PREFIX, lang)+calc_n
+    body = body + get_text(l.DIALOG_ARCH_CLCS_2, lang)
+    ok_msg = get_text(l.DIALOG_ARCH_CLCS_OK, lang)
+    resp = confirmMessageBox(title, body, lang, ok_msg).exec()
 
     # If user says 'cancel'
     if resp == QMessageBox.StandardButton.Cancel:
@@ -610,8 +651,44 @@ def round_by_unit(value, unit):
     return str(round(float(value), places))
     
     
+def get_lang(win):
+    return win.settings[g.SET_LANG]
 
+def get_settings(win):
+    """Retrieves the settings from the parent. Embeds have to call this
+    whenever they want their settings. Windows only call it on init"""
+    win.settings = win.parent.settings
+    
+def setup_status_bar(win):
+    win.status = win.statusBar()
+    win.progress_bar = QProgressBar()
+    win.progress_bar.setMinimum(0)
+    win.progress_bar.setMaximum(0)
+    win.progress_bar.setMaximumWidth(g.SB_PROGRESS_BAR_WIDTH)  # Set a fixed width
+    win.progress_bar.setVisible(False)
+    win.status.addPermanentWidget(win.progress_bar)
+    
 
+def set_prog_on_family(self, isVisible):
+    '''Recursive function that sets progress bar on self and all childen
+    of self.'''
+    self.progress_bar.setVisible(isVisible)
+    if type(self.children) == type([]):         # If window hsa children
+        for child in self.children:             # loop thru all children               
+            set_prog_on_family(child, isVisible)# Call this same method for each child
+    
+def set_status_on_family(self, msg, duration=False):
+    '''Recursive function that sets the msg on to the status bar of self and 
+    to the status bars of all childen of self. If duration is passed, the msg
+    is set to display for that duration. Otherwise, it is fixed until changed
+    or removed.'''
+    if duration:
+        self.status.showMessage(msg, duration)
+    else:
+        self.status.showMessage(msg)
+    if type(self.children) == type([]):                 # If window hsa children
+        for child in self.children:                     # loop thru all children               
+            set_status_on_family(child, msg, duration)  # Call this same method for each child   
 
 
 # Classes!
@@ -629,24 +706,24 @@ class QHLine(QFrame):
         self.setFrameShadow(QFrame.Shadow.Sunken)
 
 class saveMessageBox(QMessageBox):
-    def __init__(self):                       
+    def __init__(self, lang):                       
         super().__init__()
 
         # set text for save message
-        self.setWindowTitle(l.s_edit_discard[g.L]) 
-        self.setText('Close without saving?')
+        self.setWindowTitle(get_text(l.DIALOG_DISC_TTL, lang)) 
+        self.setText(get_text(l.DIALOG_DISC_MSG, lang))
         self.setStandardButtons(QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel)
 
         # customize button language text for multi-language support
         but_save = self.button(QMessageBox.StandardButton.Save)
-        but_save.setText(l.s_edit_save[g.L])
+        but_save.setText(get_text(l.DIALOG_DISC_BUT_SAVE, lang))
         but_disc = self.button(QMessageBox.StandardButton.Discard)
-        but_disc.setText(l.s_edit_close_wo_save[g.L])
+        but_disc.setText(get_text(l.DIALOG_DISC_BUT_DISC, lang))
         but_canc = self.button(QMessageBox.StandardButton.Cancel)
-        but_canc.setText(l.s_edit_cancel[g.L])
+        but_canc.setText(get_text(l.DIALOG_DISC_BUT_CNCL, lang))
 
 class confirmMessageBox(QMessageBox):
-    def __init__(self, title, body):
+    def __init__(self, title, body, lang, ok_txt='Ok'):
         super().__init__()
 
         #set text
@@ -655,22 +732,24 @@ class confirmMessageBox(QMessageBox):
         self.setStandardButtons(QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
 
         but_ok = self.button(QMessageBox.StandardButton.Ok)
-        but_ok.setText('Continue (and archive calculations)')
+        but_ok.setText(ok_txt)
         but_canc = self.button(QMessageBox.StandardButton.Cancel)
-        but_canc.setText(l.s_edit_cancel[g.L])
+        but_canc.setText(get_text(l.CANCEL,lang))
         
 class warningMessageBox(QMessageBox):
-    def __init__(self, title, msg):
+    def __init__(self, parent, title, msg):
+        lang = get_lang(parent)
         super().__init__()
         self.setWindowTitle(title) 
         self.setText(msg)
-        self.setStandardButtons(QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
+        self.setStandardButtons(QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Ok)
 
         # customize button language text for multi-language support
-        but_save = self.button(QMessageBox.StandardButton.Ok)
-        but_save.setText("I'll fix this")
         but_canc = self.button(QMessageBox.StandardButton.Cancel)
-        but_canc.setText("Continue as is")
+        but_canc.setText(get_text(l.DIALOG_WARN_FIX, lang))
+        but_save = self.button(QMessageBox.StandardButton.Ok)
+        but_save.setText(get_text(l.DIALOG_WARN_IGNORE, lang))
+        
       
 class alertMessageBox(QMessageBox):
     def __init__(self, title, msg):
@@ -705,7 +784,55 @@ class locateFileMessageBox(QMessageBox):
         but_canc = self.button(QMessageBox.StandardButton.Discard)
         but_canc.setText("Close")       
 
+class confirmDeleteInputDialog(QInputDialog):
+    '''A dialog for confirming deletion that requires
+    the user to type 'DELETE' in their language to
+    confirm. The 'Ok' button doesn't activate until the
+    valid string has been exactly entered. If 'Cancel'
+    or the 'X' button are pressed, it returns False. If the
+    correct deletion string is typed, returns True.'''
+    
+    def __init__(self, parent, title, msg): 
+        super().__init__()
+        self.parent = parent
+        self.lang = get_lang(self.parent)
+        self.setWindowTitle(title)
+        self.setLabelText(msg)
+        self.setCancelButtonText(get_text(l.CANCEL, self.lang))
+        self.setOkButtonText(get_text(l.DIALOG_OK, self.lang))
+        
+        self.btnStyleActive = 'QPushButton {background-color: #FAFAFA; color: #111111;}'
+        self.btnStyleInactive = 'QPushButton {background-color: #DDDDDD; color: #6F6F6F;}'
+        
+        self.okBtn, self.cancelBtn = self.findChildren(type(QPushButton()))
+        
+        self.activate_btn(self.cancelBtn)
+        self.deactivate_btn(self.okBtn)
+        
+        self.textValueChanged.connect(self.validate)
 
+    def deactivate_btn(self, btn):
+        btn.setEnabled(False)
+        btn.setStyleSheet(self.btnStyleInactive)
+    
+    def activate_btn(self, btn):
+        btn.setEnabled(True)
+        btn.setStyleSheet(self.btnStyleActive)
+        
+    def validate(self):
+        if self.textValue() == get_text(l.DIALOG_DEL_KEY, self.lang):
+            self.activate_btn(self.okBtn)
+        else:
+            self.deactivate_btn(self.okBtn)
+    
+
+    
+        
+        
+    '''def event(self, event):
+        print(event.type())
+        event.accept()
+        return False'''
         
     
     

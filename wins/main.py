@@ -53,7 +53,6 @@ from PyQt6.QtWidgets import (
     QApplication,
     QMenu,
     QInputDialog,
-    QProgressBar,
     QMessageBox,
     QLineEdit,
     QTabWidget,
@@ -89,8 +88,6 @@ class WindowMain(QMainWindow):
         self.save_error_flag = False
         self.read_error_flag = False
         self.export_error_msg = ''
-        self.status = self.statusBar()
-        self.progress_bar = QProgressBar()
         self.process = None
         self.last_modified = None               # Stores timestamp of last time OV modified the file
         self.dealing_with_file_issue = False    # Flag for whether a file issue (not located, corrupted, etc.) is being actively handled
@@ -103,12 +100,8 @@ class WindowMain(QMainWindow):
         #   status bar      #
         #                   #
         #####################
-        self.progress_bar.setMinimum(0)
-        self.progress_bar.setMaximum(0)
-        self.progress_bar.setMaximumWidth(g.SB_PROGRESS_BAR_WIDTH)  # Set a fixed width
-        self.progress_bar.setVisible(False)     # Hide it initially
-        self.status.addPermanentWidget(self.progress_bar)
-
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
+        
         #####################
         #                   #
         #   menu bar        #
@@ -117,10 +110,10 @@ class WindowMain(QMainWindow):
         menu_bar = self.menuBar()
 
         # Lab session menu
-        self.action_session_new = QAction('', self)
-        self.action_session_open = QAction('', self)
-        self.action_session_settings = QAction('', self)
-        self.action_session_close = QAction('', self)
+        self.action_session_new = QAction('', self)         # New lab session
+        self.action_session_open = QAction('', self)        # Open existing lab session
+        self.action_session_settings = QAction('', self)    # Settings (opens system-wide settings pane)
+        self.action_session_close = QAction('', self)       # Close this session
         
         self.action_session_new.triggered.connect(parent.new_session)
         self.action_session_open.triggered.connect(parent.open_session)
@@ -128,32 +121,32 @@ class WindowMain(QMainWindow):
         self.action_session_close.triggered.connect(self.close)
         
         # Method menu
-        self.action_method_new = QAction('', self)
-        self.action_method_open = QAction('', self)
-        self.action_method_run_edit = QAction('', self)
+        self.action_method_new = QAction('', self)          # New method        
+        self.action_method_open = QAction('', self)         # Open method
+        self.action_method_run_edit = QAction('', self)     # View method used in run
         
         self.action_method_new.triggered.connect(parent.new_method)
         self.action_method_open.triggered.connect(parent.open_method)
         self.action_method_run_edit.triggered.connect(partial(self.open_method_with_uid, g.WIN_MODE_VIEW_WITH_MINOR_EDITS))
         
         # Sample menu
-        self.action_sample_new = QAction('', self)
-        self.action_sample_edit = QAction('', self)
-        self.action_sample_del = QAction('', self)
+        self.action_sample_new = QAction('', self)          # New sample
+        self.action_sample_edit = QAction('', self)         # Edit current sample
+        self.action_sample_del = QAction('', self)          # Delete current sample
         
         self.action_sample_new.triggered.connect(self.new_sample)
         self.action_sample_edit.triggered.connect(self.edit_sample)
         self.action_sample_del.triggered.connect(self.delete_sample)
         
         # Run menu
-        self.action_run_new = QAction('', self)
-        self.action_run_new_from = QAction('', self)
-        self.action_run_redo = QAction('', self)
-        self.action_run_view = QAction('', self)
-        self.action_method_run_view = QAction('', self)
-        self.action_rep_edit = QAction('', self)
-        self.action_run_export = QAction('', self)
-        self.action_run_delete = QAction('', self)
+        self.action_run_new = QAction('', self)             # New blank run
+        self.action_run_new_from = QAction('', self)        # New run from config
+        self.action_run_redo = QAction('', self)            # Redo run
+        self.action_run_view = QAction('', self)            # View run details
+        self.action_method_run_view = QAction('', self)     # View run's method details
+        self.action_rep_edit = QAction('', self)            # Edit replicate note
+        self.action_run_export = QAction('', self)          # Export run data and analysis
+        self.action_run_delete = QAction('', self)          # Delete run/rep
         
         
         self.action_run_new.triggered.connect(partial(self.new_win_config_run, g.WIN_MODE_NEW))
@@ -166,10 +159,10 @@ class WindowMain(QMainWindow):
         self.action_run_delete.triggered.connect(self.delete_reps)
         
         # Analyze menu
-        self.action_graph = QAction('', self)
-        self.action_analyze_peaks = QAction('', self)
-        self.action_analyze_calculate = QAction('', self)
-        self.action_analyze_results = QAction('', self)
+        self.action_graph = QAction('', self)               # View result(s) on graph
+        self.action_analyze_peaks = QAction('', self)       # Analyze result(s)
+        self.action_analyze_calculate = QAction('', self)   # Calculate
+        self.action_analyze_results = QAction('', self)     # View/modify results
         
         self.action_graph.triggered.connect(self.view_data_selected_reps)
         self.action_analyze_peaks.triggered.connect(self.anayze_data_selected_reps)
@@ -179,7 +172,7 @@ class WindowMain(QMainWindow):
         
 
         # Add menu top labels then populate the menus with the above slotted labels
-        self.m_session = menu_bar.addMenu('Lab session')
+        self.m_session = menu_bar.addMenu('')
         self.m_session.addAction(self.action_session_new)
         self.m_session.addAction(self.action_session_open)
         self.m_session.addSeparator()
@@ -187,19 +180,19 @@ class WindowMain(QMainWindow):
         self.m_session.addSeparator()
         self.m_session.addAction(self.action_session_close)
         
-        self.m_method = menu_bar.addMenu(l.menu_config[g.L])      
+        self.m_method = menu_bar.addMenu('')      
         self.m_method.addAction(self.action_method_new)
         self.m_method.addAction(self.action_method_open)
         self.m_method.addSeparator()
         self.m_method.addAction(self.action_method_run_edit)
 
-        self.m_sample = menu_bar.addMenu(l.menu_sample[g.L])
+        self.m_sample = menu_bar.addMenu('')
         self.m_sample.addAction(self.action_sample_new)
         self.m_sample.addSeparator()
         self.m_sample.addAction(self.action_sample_edit)
         self.m_sample.addAction(self.action_sample_del)
 
-        self.m_run = menu_bar.addMenu(l.menu_run[g.L])
+        self.m_run = menu_bar.addMenu('')
         self.m_run.addAction(self.action_run_new)
         self.m_run.addAction(self.action_run_new_from)
         self.m_run.addAction(self.action_run_redo)
@@ -213,25 +206,27 @@ class WindowMain(QMainWindow):
         self.m_run.addSeparator()
         self.m_run.addAction(self.action_run_delete)
 
-        self.m_analysis = menu_bar.addMenu('Analysis')
+        self.m_analysis = menu_bar.addMenu('')
         self.m_analysis.addAction(self.action_graph)
         self.m_analysis.addAction(self.action_analyze_peaks)
         self.m_analysis.addSeparator()
         self.m_analysis.addAction(self.action_analyze_calculate)
         self.m_analysis.addAction(self.action_analyze_results)
 
-        self.actions_run_one_only = [self.action_run_new_from,
-                                     self.action_run_redo,
-                                     self.action_run_view,
+        self.actions_run_one_only = [self.action_run_new_from,      # These menu items only
+                                     self.action_run_redo,          #   active when only a 
+                                     self.action_run_view,          #   single run is selected
                                      self.action_method_run_view,
                                      self.action_method_run_edit]
-        self.actions_run_one_plus = [self.action_run_delete,
+        self.actions_run_one_plus = [self.action_run_delete,        # These menu items active when
+                                     self.action_analyze_peaks]     #   AT LEAST 1 run selected
+                                     
+        self.actions_rep_one_only = [self.action_rep_edit]          # Active when ONLY 1 rep selected
+        
+        self.actions_rep_one_plus = [self.action_graph,             # Active when AT LEAST 1 rep selected
                                      self.action_analyze_peaks]
                                      
-        self.actions_rep_one_only = [self.action_rep_edit]
-        self.actions_rep_one_plus = [self.action_graph,
-                                     self.action_analyze_peaks]
-        self.actions_sample_one_plus = [self.action_run_new,
+        self.actions_sample_one_plus = [self.action_run_new,        # Active when AT LEAST 1 sample exists
                                         self.action_sample_edit,
                                         self.action_sample_del]
         
@@ -245,23 +240,23 @@ class WindowMain(QMainWindow):
         
         self.context_menu = QMenu(self)      # Menu for when run is clicked
         
-        self.a_runAgain = self.context_menu.addAction("New run from config")
-        self.a_runRedo = self.context_menu.addAction("Rerun")
+        self.a_runAgain = self.context_menu.addAction('')       # new run from config
+        self.a_runRedo = self.context_menu.addAction('')        # redo same run (overwrite)
         self.context_menu.addSeparator()
-        self.a_viewConfig = self.context_menu.addAction("Run info")
-        self.a_viewMethod = self.context_menu.addAction("Method info")
-        self.move_to_menu = QMenu('Move to...')
+        self.a_viewConfig = self.context_menu.addAction('')     # View run info
+        self.a_viewMethod = self.context_menu.addAction('')     # View method
+        self.move_to_menu = QMenu('')
         self.move_to_menu_actions = []
-        self.context_menu.addMenu(self.move_to_menu)
+        self.context_menu.addMenu(self.move_to_menu)            # move to...
         
         self.context_menu.addSeparator()
-        self.a_editRepNote = self.context_menu.addAction("Edit rep note")
+        self.a_editRepNote = self.context_menu.addAction('')    # Edit rep note
         self.context_menu.addSeparator()
-        self.a_graph = self.context_menu.addAction("Graph")
-        self.a_analyze = self.context_menu.addAction("Analyze")
-        self.a_export = self.context_menu.addAction("Export")
+        self.a_graph = self.context_menu.addAction('')          # View result(s) as graph
+        self.a_analyze = self.context_menu.addAction('')        # Analyze results
+        self.a_export = self.context_menu.addAction('')         # Export results and analysis
         self.context_menu.addSeparator()
-        self.a_delete = self.context_menu.addAction("Delete")
+        self.a_delete = self.context_menu.addAction('')         # Delete
 
 
         self.a_runAgain.triggered.connect(partial(self.open_run_config_with_uid, g.WIN_MODE_NEW))
@@ -290,18 +285,18 @@ class WindowMain(QMainWindow):
         
         but_view = QPushButton()
         but_view.setIcon(QIcon(g.ICON_EDIT))
-        but_samp = QPushButton('New sample')
-        but_config = QPushButton('New run')
-        but_calc = QPushButton('Calculate')
-        but_res_sample = QPushButton('Results')
-        self.buts = [but_view, but_samp, but_res_sample]
-        self.buts_with_sample_only = [but_config]
+        self.but_samp = QPushButton('')         # Button: New sample
+        self.but_config = QPushButton('')       # Button: New run
+        self.but_calc = QPushButton('')         # Button: Calculate
+        self.but_res_sample = QPushButton('')   # Button: Results
+        self.buts = [but_view, self.but_samp, self.but_res_sample] # Always active 
+        self.buts_with_sample_only = [self.but_config]  # Only activate if there is AT LEAST 1 sample
         
         but_view.clicked.connect(self.edit_session_name)
-        but_samp.clicked.connect(self.new_sample)
-        but_config.clicked.connect(self.new_run)
-        but_calc.clicked.connect(self.new_calc)
-        but_res_sample.clicked.connect(partial(self.new_win_calculator, g.WIN_MODE_RIGHT))
+        self.but_samp.clicked.connect(self.new_sample)
+        self.but_config.clicked.connect(self.new_run)
+        self.but_calc.clicked.connect(self.new_calc)
+        self.but_res_sample.clicked.connect(partial(self.new_win_calculator, g.WIN_MODE_RIGHT))
 
         self.lbl_sample_name = TitleLbl("")
         self.lbl_sample_name.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -310,12 +305,12 @@ class WindowMain(QMainWindow):
         l_session_header.addWidget(self.lbl_sample_name)
         l_session_header.addWidget(but_view)
         l_session_header.addStretch()
-        l_session_header.addWidget(but_samp)
+        l_session_header.addWidget(self.but_samp)
         l_session_header.addWidget(QVLine())
-        l_session_header.addWidget(but_config)
+        l_session_header.addWidget(self.but_config)
         l_session_header.addWidget(QVLine())
-        l_session_header.addWidget(but_calc)
-        l_session_header.addWidget(but_res_sample)
+        l_session_header.addWidget(self.but_calc)
+        l_session_header.addWidget(self.but_res_sample)
 
         w_session_header = QWidget()                         # create a widget to hold the layout (which can be styled)
         w_session_header.setLayout(l_session_header)          # add the layout to the widget
@@ -342,7 +337,7 @@ class WindowMain(QMainWindow):
         self.start_async_read()
         
         # Display! 
-        self.set_text(self.settings[g.SET_LANG])
+        
         self.w = QWidget()
         self.w.setLayout(lay)
         self.setCentralWidget(self.w)
@@ -359,7 +354,6 @@ class WindowMain(QMainWindow):
             self.update_highlights()
             self.update_menu()
             self.update_children()
-            
         except Exception as e:
             print('Error in update_win:')
             print(e)
@@ -367,9 +361,6 @@ class WindowMain(QMainWindow):
 
     def update_file_last_modified(self):
         self.last_modified = getmtime(self.path)
-        print('File last modified:')
-        print(self.last_modified)
-        print()
         
 
     def set_move_to_menu(self):
@@ -392,7 +383,7 @@ class WindowMain(QMainWindow):
         # Check if this will mess with any calculations, confirm whether user wants to continue
         #   if continuing means archiving all impacted calculations
         reps = get_all_reps_from_run_id(self.data, runs)
-        continue_action, calcs_to_archive = check_calc_conflict(self.data, reps)
+        continue_action, calcs_to_archive = check_calc_conflict(self, self.data, reps)
         if not continue_action:
             return
  
@@ -428,16 +419,14 @@ class WindowMain(QMainWindow):
         # If there are samples, create tabbed layout
         d = self.data
 
-        
         for insert_i, w in enumerate(self.centralWidget().children()):
             if type(w) == type(QTabWidget()):
                 w.setParent(None)
                 break
-        
         self.tabs = QTabWidget()
         self.tabs.currentChanged.connect(self.tab_changed)
         self.tab_ids = []
-
+            
         # Get list of all samples that already have saved calculations
         samples_with_calcs = []
         for calc in d[g.S_PROCESSED]:
@@ -461,41 +450,45 @@ class WindowMain(QMainWindow):
             but_del = QPushButton()
             but_del.setIcon(QIcon(g.ICON_TRASH))
             but_del.clicked.connect(self.delete_sample)
-
+            
+            h0 = QHBoxLayout()
+            h0.addWidget(lbl_s_name)
+            h0.addStretch()
+            h0.addWidget(but_edit)
+            h0.addWidget(but_del)
+            
             v = QVBoxLayout()
-            v.addWidget(lbl_s_name)
-            v.addLayout(horizontalize([but_edit, but_del]))
+            v.addLayout(h0)
             
             if desc:
                 v.addWidget(lbl_desc)
+                
+            v.addWidget(QHLine())
+            v.addStretch()
 
             s_id = sample[g.R_UID_SELF]
             if s_id in samples_with_calcs:                                      # if this sample has calculations
                 w_res = WindowCalculate(self, g.WIN_MODE_EMBED, sample_id=s_id) # Add embedded calc results
-                v.addWidget(QHLine())
                 v.addWidget(w_res)
-            v.addStretch()
             
             w0 = QWidget()
             w0.setLayout(v)
             color_index = i%7
             w0.setObjectName('sample-'+str(color_index))
             
+            
+            w = QSplitter()
+            w.setChildrenCollapsible(False)
+            w.setOrientation(Qt.Orientation.Horizontal)
+            w.addWidget(w0)
+            
             # IF there are runs, setup sample tree
-            runs = get_runs_in_sample(self.data, sample[g.R_UID_SELF])
+            runs = get_runs_in_sample(self.data, s_id)
             if runs:
-                w_cust=self.widgetize_runs(sample[g.R_UID_SELF])
-                w = QSplitter()
-                w.setChildrenCollapsible(False)
-                w.setOrientation(Qt.Orientation.Horizontal)
-                w.addWidget(w0)
+                w_cust=self.widgetize_runs(s_id)
                 w.addWidget(w_cust)
             else:                       # if there are not runs
-                h = QHBoxLayout()
-                h.addWidget(w0)
-                h.addStretch()
-                w = QWidget()
-                w.setLayout(h)
+                w.addWidget(QWidget())  # Add a placeholder widget to otherside of splitter
 
             tabname_len = 12
             fullname = sample[g.SA_NAME]
@@ -507,25 +500,28 @@ class WindowMain(QMainWindow):
             self.tabs.addTab(w, name)
             self.tabs.setTabToolTip(i, fullname)
             self.tab_ids.append(sample[g.R_UID_SELF])
-
+        
         self.centralWidget().layout().insertWidget(insert_i, self.tabs)  # insert tab widget to same spot previous tab widget was located (this preserves stretches, animationes, etc.)
         self.tabs.setCurrentIndex(self.current_tab)         # activate tab (this is needed to stay on same tab during ongoing use, rather than jumping to tab 0)
         applyStyles()
-
+     
     
     def get_sample_description(self, s):
         """Takes in a sample object, s, returns html string of description"""
+        
         d = ''
+        lang = get_lang(self)
+        
         if s[g.SA_DATE_COLLECTED] and s[g.SA_DATE_COLLECTED] != g.QT_DEFAULT_DATE:
-            d = d + '<b>Date collected</b>: '+s[g.SA_DATE_COLLECTED] + '<br>'
+            d = d + '<b>'+get_text(l.MAI_TAB_DATE, lang)+'</b>: '+s[g.SA_DATE_COLLECTED] + '<br>'
         if s[g.SA_LOC_COLLECTED] and not self.is_only_whitespace(s[g.SA_LOC_COLLECTED]):
-            d = d + '<b>Location</b>: '+s[g.SA_LOC_COLLECTED] + '<br>'
+            d = d + '<b>'+get_text(l.MAI_TAB_LOCA, lang)+'</b>: '+s[g.SA_LOC_COLLECTED] + '<br>'
         if s[g.SA_CONTACT] and not self.is_only_whitespace(s[g.SA_CONTACT]):
-            d = d + '<b>Contact</b>: '+s[g.SA_CONTACT] + '<br>'
+            d = d + '<b>'+get_text(l.MAI_TAB_CONT, lang)+'</b>: '+s[g.SA_CONTACT] + '<br>'
         if s[g.SA_COLLECTED_BY] and not self.is_only_whitespace(s[g.SA_COLLECTED_BY]):
-            d = d + '<b>By</b>: '+s[g.SA_COLLECTED_BY] + '<br>'
+            d = d + '<b>'+get_text(l.MAI_TAB_CLTR, lang)+'</b>: '+s[g.SA_COLLECTED_BY] + '<br>'
         if s[g.SA_NOTES] and not self.is_only_whitespace(s[g.SA_NOTES]):
-            d = d + '<b>Notes</b>: '+s[g.SA_NOTES] + '<br>'
+            d = d + '<b>'+get_text(l.MAI_TAB_NOTE, lang)+'</b>: '+s[g.SA_NOTES] + '<br>'
         d = d[0:-4]                                                             # remove final <br>
         return d
 
@@ -592,13 +588,19 @@ class WindowMain(QMainWindow):
             print(e)
 
     def widgetize_runs(self, sample_id):
+        lang = get_lang(self)
         
         grid = QGridLayout()                           # init grid layout (that is inside scroll area)
         grid.setHorizontalSpacing(0)
         grid.setVerticalSpacing(0)
         
         # create column headers and add them to the grid layout
-        headers = ['','Replicate', 'Status', 'Datetime', 'Notes', 'Analyzed']
+        headers = ['',
+                  get_text(l.MAI_TAB_COL_REPL, lang), 
+                  get_text(l.MAI_TAB_COL_STAT, lang), 
+                  get_text(l.MAI_TAB_COL_DATE, lang), 
+                  get_text(l.MAI_TAB_COL_NOTE, lang), 
+                  get_text(l.MAI_TAB_COL_ANAL, lang)]
         w_heads = []
         for header in headers:
             w = self.create_w(header, qss_name='run-col-header')
@@ -617,8 +619,8 @@ class WindowMain(QMainWindow):
                                        'selected':[],
                                        'reps':[]}                     # initialize holing spot for run data 
                 for j, rep in enumerate(run[g.R_REPLICATES]):
-                    rep_name = l.r_rep_abbrev[g.L] + ' '+rep[g.R_UID_SELF].split('-')[-1]
-                    rep_status = rep[g.R_STATUS]
+                    rep_name = get_text(l.MAI_TAB_REP_HEAD, lang)+' '+get_rep_num(rep[g.R_UID_SELF])
+                    rep_status = get_text(l.MAI_TAB_REP_STAT[rep[g.R_STATUS]], lang)
                     rep_time = rep[g.R_TIMESTAMP_REP]
                     rep_notes = rep[g.R_NOTES]
                     rep_proc = ''
@@ -645,15 +647,15 @@ class WindowMain(QMainWindow):
                     self.layout[run_id]['reps'].append(rep_id)
                 
                 # Vertically merge all the first cells for this run's replicates and add run information
-                run_name = 'Run '+run[g.R_UID_SELF].split('-')[-1]
-                run_type = l.rc_types[run[g.R_TYPE]][g.L]
+                run_name = get_text(l.MAI_TAB_RUN_HEAD, lang)+' '+get_run_num(run[g.R_UID_SELF])
+                run_type = get_text(l.RUN_TYPES[run[g.R_TYPE]], lang)
                 method_name = get_method_from_file_data(self.data, run[g.R_UID_METHOD])[g.M_NAME]
                 run_notes = run[g.R_NOTES]
                 run_str = '<u>'+html_escape(run_name)+'</u><br>'
-                run_str = run_str + '<b>Type</b>: '+html_escape(run_type)+'<br>'
-                run_str = run_str + '<b>Method</b>: '+html_escape(method_name)+'<br>'
+                run_str = run_str + '<b>'+get_text(l.MAI_TAB_RUN_TYPE, lang)+'</b>: '+html_escape(run_type)+'<br>'
+                run_str = run_str + '<b>'+get_text(l.MAI_TAB_RUN_METH, lang)+'</b>: '+html_escape(method_name)+'<br>'
                 if run_notes and not self.is_only_whitespace(run_notes):                # Only show notes if there are any!
-                    run_str = run_str + '<b>Notes</b>: '+html_escape(run_notes)+'<br>'
+                    run_str = run_str + '<b>'+get_text(l.MAI_TAB_RUN_NOTE, lang)+'</b>: '+html_escape(run_notes)+'<br>'
                 run_str = run_str[0:-4]                                             # strip last <br> from string
 
                 if i%2 == 0: qss_name = 'run-even'
@@ -666,11 +668,14 @@ class WindowMain(QMainWindow):
         grid.setColumnStretch(len(headers)-1,1)
 
         # update self.layout to ensure that highlights maintain over update
+
+        
         for run in self.layout_old:
             if run in self.layout:
-                for rep in self.layout_old[run]['selected']:
-                    if rep in self.layout[run]['reps']:
-                        self.layout[run]['selected'].append(rep)
+                if self.layout_old[run]['sample_id'] == sample_id:
+                    for rep in self.layout_old[run]['selected']:
+                        if rep in self.layout[run]['reps']:
+                            self.layout[run]['selected'].append(rep)
         
         w_in = QWidget()
         w_in.setLayout(grid)
@@ -680,9 +685,6 @@ class WindowMain(QMainWindow):
         w.setWidget(w_in)
 
         return w
-
-    def sa_resize(self):
-        print('RESIZE DETECTED!')
  
     def do_nothing(self, w):
         """This is necessary so that each widget has a callback function if clicked.
@@ -984,6 +986,7 @@ class WindowMain(QMainWindow):
                         w.setObjectName(w.property('ov-selected-qss-name'))
                     else:
                         w.setObjectName(w.property('ov-qss-name'))
+             
         applyStyles()                                           #Grab QSS Stylesheet and apply it, now that names have been changed
         
 
@@ -1121,18 +1124,19 @@ class WindowMain(QMainWindow):
 
     def edit_rep_note(self):
         """Opens a dialog """
+        lang = get_lang(self)
         (run_id, rep_id) = self.get_single_selected_rep()
         rep = get_rep(self.data, (run_id, rep_id))
         note = rep[g.R_NOTES]
-
-        #if note:
-        title = "Replicate Note | "+run_id+': '+rep_id
+        
+        run_num = get_run_num(run_id)
+        rep_num = get_rep_num(rep_id)
+        title = get_text(l.MAI_POP_RNTE_TTL, lang)+get_text(l.MAI_TAB_RUN_ABRV, lang)+run_num+', '+get_text(l.MAI_TAB_REP_ABRV, lang)+rep_num
         input_text, ok = QInputDialog.getText(self, title, "", text=note)
-
+        
         if ok:
             if rep[g.R_NOTES] != input_text:
                 rep[g.R_NOTES] = input_text
-                print(rep)
                 self.start_async_save(g.SAVE_TYPE_REP_MOD, [[(run_id, rep_id)], [rep]])
 
     def open_run_config_with_uid(self, mode):
@@ -1168,6 +1172,7 @@ class WindowMain(QMainWindow):
         self.new_win_results_view(reps)
 
     def anayze_data_selected_reps(self):
+        lang = get_lang(self)
         reps = self.get_all_selected_reps()
 
         # Check which reps actually have data
@@ -1177,15 +1182,18 @@ class WindowMain(QMainWindow):
             if not full_rep[g.R_DATA]:
                 reps.pop(i)
         if not reps:                        # If none of the selected reps have data, alert the user
-            show_alert(self, "Alert", "None of the selected runs have data, please collect some data and try again.")
+            title = get_text(l.DIALOG_ALERT_TTL, lang)
+            msg = get_text(l.MAI_POP_ANA_NAN, lang)
+            show_alert(self, title, msg)
         else:                               # IF at least one has data, analyze that data!
             self.new_win_analysis(reps)
 
     def export_selected_reps_as_csv(self):
+        lang = get_lang(self)
         reps = self.get_all_selected_reps()
         if not reps:
-            title = "Confirm export all"
-            msg = 'This will export the entire lab session to one CSV file. To export individual runs, select them before clicking "export".\n\nWould you like to continue with exporting all?'
+            title = get_text(l.DIALOG_CONFIRM, lang)
+            msg = get_text(l.MAI_POP_EXPORT_ALL, lang)
             confirm = QMessageBox()
             confirm.setWindowTitle(title)
             confirm.setText(msg)
@@ -1199,16 +1207,19 @@ class WindowMain(QMainWindow):
             self.start_async_export(reps, dest)
 
     def redo_run(self):
+        lang = get_lang(self)
         msg_box = QMessageBox()    
-        msg_box.setWindowTitle("Just checking...") 
-        msg_box.setText('This modifies a previous run.\nAll data and analysis for this run will be lost.\nAre you sure you want to rerun?\n\n(To create a *new run* with this run\'s configuration,  select "New run from config".)')
+        title = get_text(l.DIALOG_CONFIRM, lang)
+        msg = get_text(l.MAI_POP_RERUN, lang)
+        msg_box.setWindowTitle(title) 
+        msg_box.setText(msg)
         msg_box.setStandardButtons(QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
 
         # customize button language text for multi-language support
         but_save = msg_box.button(QMessageBox.StandardButton.Ok)
-        but_save.setText('Rerun')
+        but_save.setText(get_text(l.MAI_POP_RERUN_YES, lang))
         but_canc = msg_box.button(QMessageBox.StandardButton.Cancel)
-        but_canc.setText('Cancel')
+        but_canc.setText(get_text(l.DIALOG_DISC_BUT_CNCL, lang))
 
         resp = msg_box.exec()
 
@@ -1218,7 +1229,7 @@ class WindowMain(QMainWindow):
 
     def delete_reps(self):
         reps = self.get_all_selected_reps()                                             # Get selected reps
-        continue_action, calcs_to_archive = check_calc_conflict(self.data, reps)        # Confirm whether user wants to continue, given this impacts calcs
+        continue_action, calcs_to_archive = check_calc_conflict(self, self.data, reps)        # Confirm whether user wants to continue, given this impacts calcs
         if not continue_action:                                                         
             return
         if self.confirm_delete_reps():                                                       # Confirm user wants to delete
@@ -1227,24 +1238,28 @@ class WindowMain(QMainWindow):
 
    
     def confirm_delete_reps(self):
-        title = 'Confirm delete'
-        text = 'This will permanently delete all configurations and data associated with the selected runs or replicates.\n\nIf you are sure you want to delete, type DELETE below.'
-        text, ok = QInputDialog.getText(self, title, text)
-
-        if ok:
-            if text == 'DELETE':
-                return True
+        lang = get_lang(self)
+        title = get_text(l.DIALOG_DEL_TTL, lang)
+        msg = get_text(l.DIALOG_DEL_MAI_REP_MSG, lang)
+        
+        delete = confirmDeleteInputDialog(self, title, msg).exec()
+        
+        if delete:
+            return True
         return False
+
 
     def confirm_delete_sample(self, sample_name):
-        title = 'Confirm delete: '+sample_name
-        text = 'This will permanently delete all runs, reps, analysis, calculations, and results associated with sample '+sample_name+'.\n\nIf you are sure you want to delete, type DELETE below.'
-        text, ok = QInputDialog.getText(self, title, text)
-
-        if ok:
-            if text == 'DELETE':
-                return True
+        lang = get_lang(self)
+        title = get_text(l.DIALOG_DEL_MAI_TTL, lang)+sample_name
+        msg = get_text(l.DIALOG_DEL_MAI_MSG, lang) + sample_name + get_text(l.DIALOG_DEL_MAI_MSG_END, lang)
+        
+        delete = confirmDeleteInputDialog(self, title, msg).exec()
+        
+        if delete:
+            return True
         return False
+
         
         
 
@@ -1263,7 +1278,7 @@ class WindowMain(QMainWindow):
     #                                           #
     #   Functions for opening new windows       #
     #                                           #
-    #   1. edit_session_name                       #
+    #   1. edit_session_name                    #
     #   2. new_win_config_run                   #
     #   3. new_win_view_run                     #
     #   4. new_win_method_by_id                 #
@@ -1271,9 +1286,6 @@ class WindowMain(QMainWindow):
     #   6. new_win_results_view                 #
     #   7. new_win_analysis                     #
     #   8. new_win_calculator                   #
-    #
-    #
-    #
     #   9. new_win_one_of_type                  #
     #   10. new_win_one_with_value              #
     #   11. update_children                     #
@@ -1282,22 +1294,25 @@ class WindowMain(QMainWindow):
 
     def edit_session_name(self, oldname):
         try:
-            title = 'Edit lab session name'
-            text = 'Lab session name:'
+            namer = QInputDialog()
+            lang = get_lang(self)
+            title = get_text(l.MAI_POP_EDIT_LSSH_TTL, lang)
+            text = get_text(l.MAI_POP_EDIT_LSSH, lang)
             oldname = self.data[g.S_NAME]
-            newname, ok = QInputDialog().getText(self, title, text, text=oldname)
-            print(ok)
-            print(newname)
+            
+            namer.setInputMode(QInputDialog.InputMode.TextInput)
+            namer.setWindowTitle(title)
+            namer.setLabelText(text)
+            namer.setTextValue(oldname)
+            namer.setCancelButtonText(get_text(l.DIALOG_DISC_BUT_CNCL, lang))
+            namer.setOkButtonText(get_text(l.DIALOG_OK, lang))
+            ok = namer.exec()
+            newname = namer.textValue()
+          
             if ok and newname != oldname:
                 self.start_async_save(g.SAVE_TYPE_EDIT_SESH_NAME, [newname])
         except Exception as e:
             print(e)
-            
-        
-
-
-        
-        #self.new_win_one_of_type(WindowSample(self, g.WIN_MODE_VIEW_ONLY))
 
     def new_win_config_run(self, mode, run_id=False, sample_id=False):
         self.new_win_one_of_type(WindowRunConfig(self, mode, run_id, sample_id))
@@ -1394,20 +1409,24 @@ class WindowMain(QMainWindow):
     #############################################
 
     def start_async_export(self, reps, destPath):
-        if not self.process:
-            self.export_success = []
-            self.export_fail = []
-            self.export_error_msg = ''
-            self.process = QProcess()
-            self.process.readyReadStandardOutput.connect(self.handle_export_stdout)
-            self.process.readyReadStandardError.connect(self.handle_export_stderr)
-            self.process.finished.connect(self.handle_finished_export)
-            self.status.showMessage("Exporting...")
-            self.progress_bar.setVisible(True)
-            if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
-                self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_EXPORT, self.path, destPath, str(reps)])
-            else:
-                self.process.start(g.PROC_SCRIPT, [g.PROC_TYPE_EXPORT, self.path, destPath, str(reps)])            
+        if self.process:
+            return
+        lang = get_lang(self)
+        self.export_success = []
+        self.export_fail = []
+        self.export_error_msg = ''
+        self.process = QProcess()
+        self.process.readyReadStandardOutput.connect(self.handle_export_stdout)
+        self.process.readyReadStandardError.connect(self.handle_export_stderr)
+        self.process.finished.connect(self.handle_finished_export)
+        status_msg = get_text(l.SB_EXPORT_STRT, lang)
+        set_status_on_family(self, status_msg)                       #   Show export begin message
+        set_prog_on_family(self, True)
+        
+        if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
+            self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_EXPORT, self.path, destPath, str(reps), lang])
+        else:
+            self.process.start(g.PROC_SCRIPT, [g.PROC_TYPE_EXPORT, self.path, destPath, str(reps), lang])            
 
     def handle_export_stdout(self):
         print('normal msg!')
@@ -1417,7 +1436,6 @@ class WindowMain(QMainWindow):
         for out in outs:
             print(out)
             if out:
-                
                 self.export_success.append(out)
         
 
@@ -1437,38 +1455,45 @@ class WindowMain(QMainWindow):
                     print(err)                      
 
     def handle_finished_export(self):
+        lang = get_lang(self)
         if not self.export_fail and not self.export_error_msg:     # complete success!   
-            self.status.showMessage("Export complete", g.SB_DURATION)
-        elif not self.export_error_msg:                            # some reps w no data didn't export
-            self.status.showMessage("WARNING: Some reps could not be exported.", g.SB_DURATION_ERROR)
+            status_msg = get_text(l.SB_EXPORT_GOOD, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION)       #   Show success message
+        
             
+        elif not self.export_error_msg:                            # some reps w no data didn't export
+            status_msg = get_text(l.SB_EXPORT_WARN, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION_ERROR)       #   Show warning message
+        
         else:                                                       # error message from export process
-            self.status.showMessage("ERROR: Export could not complete.", g.SB_DURATION_ERROR)
+            status_msg = get_text(l.SB_EXPORT_ERRR, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION_ERROR)       #   Show error message
+            
+        set_prog_on_family(self, False)
         self.show_export_results_dialog(self.export_success, self.export_fail, self.export_error_msg)
-        self.progress_bar.setVisible(False)
         self.export_error_flag = False
         self.process = None
 
     def show_export_results_dialog(self, yes, no, error=False):
-        title = "Export complete."
-        msg = "Export complete.\n"
+        lang = get_lang(self)
+        title = get_text(l.MAI_POP_EXP_TITL, lang)
+        msg = get_text(l.MAI_POP_EXP_TITL, lang)+".\n"
         if error:
-            msg = "ERROR MESSAGE:\n"
+            msg = get_text(l.MAI_POP_EXP_ERRR, lang)+":\n"
             msg = msg+error+'\n'
         if no:
-            msg = msg+"\nWarning: Failed to export:\n"
+            msg = msg+"\n"+get_text(l.MAI_POP_EXP_MWRN, lang)+":\n"
             for rep in no:
-                print(rep)
                 rep = literal_eval(rep)
                 msg = msg+rep[0]+': '+rep[1]+'\n'
         if yes:
-            msg = msg + "\nSuccessully exported:\n"
+            msg = msg + "\n"+get_text(l.MAI_POP_EXP_SUCS, lang)+":\n"
             for rep in yes:
                 rep = literal_eval(rep)
                 msg = msg+rep[0]+': '+rep[1]+'\n'
 
-        if no: title = "Warning: some replicates failed to export"
-        if error: title = "ERROR on export"
+        if no: title = get_text(l.MAI_POP_EXP_TWRN, lang)
+        if error: title = get_text(l.MAI_POP_EXP_TERR, lang)
         show_alert(self, title, msg)
         
         
@@ -1487,17 +1512,16 @@ class WindowMain(QMainWindow):
     #############################################
 
     def start_async_read(self):
-        print("hello, i'm an async read!")
-
         if self.process:
             return
-            
+        lang = get_lang(self)    
         self.process = QProcess()
         self.process.readyReadStandardOutput.connect(self.handle_read_stdout)
         self.process.readyReadStandardError.connect(self.handle_read_stderr)
         self.process.finished.connect(self.handle_finished_read)
-        self.status.showMessage("Loading data...")
-        self.progress_bar.setVisible(True)
+        status_msg = get_text(l.SB_LOAD_STRT, lang)
+        set_status_on_family(self, status_msg)
+        set_prog_on_family(self, True)
         
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
             self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_READ, self.path])
@@ -1523,15 +1547,17 @@ class WindowMain(QMainWindow):
         self.read_error_flag = True
 
     def handle_finished_read(self):
-        print('finished the read!')
+        lang = get_lang(self)
+        set_prog_on_family(self, False)
         if self.read_error_flag:
-            self.status.showMessage("ERROR: Data read could not complete.", g.SB_DURATION)
+            status_msg = get_text(l.SB_LOAD_ERRR, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION)
         else:
-            self.status.showMessage("Data loaded!", g.SB_DURATION)
-            self.update_win()
-            setWsEnabled(self.buts, True)                                   #   Enable buttons
+            status_msg = get_text(l.SB_LOAD_GOOD, lang)
+            set_status_on_family(self, status_msg, g.SB_DURATION)
+            self.set_text()                                         # sets text and updates window
+            setWsEnabled(self.buts, True)                           #   Enable buttons
         self.update_file_last_modified()
-        self.progress_bar.setVisible(False)
         self.read_error_flag = False
         self.process = None
         
@@ -1551,13 +1577,15 @@ class WindowMain(QMainWindow):
     def start_async_save(self, saveType, params, onSuccess=False, onError=False):
         if self.process:        # if there is alreayd a process running
             return              # don't start another one! 
-        
+        lang = get_lang(self)
         self.process = QProcess()
         self.process.readyReadStandardOutput.connect(self.handle_save_stdout)
         self.process.readyReadStandardError.connect(self.handle_save_stderr)
         self.process.finished.connect(partial(self.handle_finished_save, onSuccess, onError))
-        self.status.showMessage("Saving...")
-        self.progress_bar.setVisible(True)
+        
+        status_msg = get_text(l.SB_SAVE_STRT, lang)
+        set_status_on_family(self, status_msg)
+        set_prog_on_family(self, True)
 
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
             self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_SAVE, self.path, saveType, str(params)])
@@ -1585,21 +1613,25 @@ class WindowMain(QMainWindow):
         self.save_error_flag = True
 
     def handle_finished_save(self, onSuccess, onError):
+        lang = get_lang(self)
+        
         try:
-            self.progress_bar.setVisible(False)                                             # Rehide the progress bar
+            set_prog_on_family(self, False)                                             # Rehide the progress bar
             self.process = None                                                             # Wipe the process from memory
             if self.save_error_flag:                                                        # If run errored
                 self.save_error_flag = False                                                #   Reset flag
-                self.status.showMessage("ERROR: Save could not complete.", g.SB_DURATION)   #   Show error message
+                status_msg = get_text(l.SB_SAVE_ERRR, lang)
+                set_status_on_family(self, status_msg, g.SB_DURATION)                       #   Show error message
                 if onError:                                                                 #   If there is an onError callback fn
                     onError()                                                               #   run it! 
-            else:                                                                           # If the run succeeded
-                self.status.showMessage("Saved!", g.SB_DURATION)                            #   Show success message
+            else:                                                                           # If the run succeeded                           
+                status_msg = get_text(l.SB_SAVE_GOOD, lang)
+                set_status_on_family(self, status_msg, g.SB_DURATION)                       #   Show error message
                 self.update_file_last_modified()
                 self.update_win()                                                           #   Update main window with new data
                 if onSuccess:                                                               #   If there is an onSuccess callback fn
                     onSuccess()                                                             #   run it!
-                                                                     
+                
         except Exception as e:
             print(e)
 
@@ -1633,7 +1665,7 @@ class WindowMain(QMainWindow):
                 if w:
                     wid_sa = sa.width()
                     wid_win = self.width()
-                    sa_border_wid = 1
+                    sa_border_wid = 4
                     wid = wid_sa - sa_border_wid                  #   match our width to the qscrollarea width (minus any border width)
                     sbar = sa.verticalScrollBar()
                     if sbar.isVisible():                # if the scrollbar is visible
@@ -1641,16 +1673,20 @@ class WindowMain(QMainWindow):
                     w.setMinimumWidth(wid)
                     w.setMaximumWidth(wid)
         except Exception as e:
-            print('window resize handler:')
+            print('ERROR in window resize handler:')
             print(e)
             
-    def set_text(self, lang):
+    def set_text(self):
+        lang = get_lang(self)
+        
+        # Menu-bar headers
         txt(self.m_session, l.MAI_MENU_TOP_SESH, lang)
         txt(self.m_method, l.MAI_MENU_TOP_METH, lang)
         txt(self.m_sample, l.MAI_MENU_TOP_SAMP, lang)
         txt(self.m_run, l.MAI_MENU_TOP_RUN, lang)
         txt(self.m_analysis, l.MAI_MENU_TOP_ANA, lang)
         
+        # Menu options
         txt(self.action_session_new, l.MAI_MENU_SESH_NEW, lang)
         txt(self.action_session_open, l.MAI_MENU_SESH_OPN, lang)
         txt(self.action_session_settings, l.MAI_MENU_SESH_SET, lang)
@@ -1674,12 +1710,26 @@ class WindowMain(QMainWindow):
         txt(self.action_analyze_calculate, l.MAI_MENU_ANA_CAL, lang)
         txt(self.action_analyze_results, l.MAI_MENU_ANA_RES, lang)
         
+        # Right-click menu options
+        txt(self.a_runAgain, l.MAI_MENU_RUN_FRO, lang)
+        txt(self.a_runRedo, l.MAI_MENU_RUN_RED, lang)
+        txt(self.a_viewConfig, l.MAI_MENU_RUN_VIE, lang)
+        txt(self.a_viewMethod, l.MAI_MENU_RUN_INF, lang)
+        txt(self.move_to_menu, l.MAI_MENU_MOVE_TO, lang)
+        txt(self.a_editRepNote, l.MAI_MENU_RUN_NOT, lang)
+        txt(self.a_graph, l.MAI_MENU_ANA_GRA, lang)
+        txt(self.a_analyze, l.MAI_MENU_ANA_ANA, lang)
+        txt(self.a_export, l.MAI_MENU_RUN_EXP, lang)
+        txt(self.a_delete, l.MAI_MENU_RUN_DEL, lang)
         
+        # Top bar buttons
+        txt(self.but_samp, l.MAI_BUT_SAMP, lang)
+        txt(self.but_config, l.MAI_BUT_RUN, lang)
+        txt(self.but_calc, l.MAI_BUT_CALC, lang)
+        txt(self.but_res_sample, l.MAI_BUT_RESU, lang)
         
-        
-        
-        
-        print('setting text on MAIN')
+        self.update_win() # this updates tab area including text
+
 
     #############################################
     #                                           #
@@ -1701,16 +1751,18 @@ class WindowMain(QMainWindow):
             
         else:
             if self.children:                       # if there are child windows open, confirm user wants all windows to close
+                lang = get_lang(self)
+                
                 msg_box = QMessageBox()    
-                msg_box.setWindowTitle("Are you sure?") 
-                msg_box.setText('This will close this sample and all associated windows including active runs, run configurations, and analysis. Unsaved progress will be lost.\n\nAre you sure you want to close?\n')
+                msg_box.setWindowTitle(get_text(l.MAI_POP_CLO_TIT, lang)) 
+                msg_box.setText(get_text(l.MAI_POP_CLO_MSG, lang))
                 msg_box.setStandardButtons(QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
     
                 # customize button language text for multi-language support
                 but_close = msg_box.button(QMessageBox.StandardButton.Ok)
-                but_close.setText('Close')
+                but_close.setText(get_text(l.MAI_POP_BUT_CLO, lang))
                 but_canc = msg_box.button(QMessageBox.StandardButton.Cancel)
-                but_canc.setText('Cancel')
+                but_canc.setText(get_text(l.MAI_POP_BUT_CAN, lang))
     
                 resp = msg_box.exec()
             else:                                   # if the main window has no open child windows, don't show warning

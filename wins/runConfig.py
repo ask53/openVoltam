@@ -46,6 +46,7 @@ class WindowRunConfig(QMainWindow):
 
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.mode = mode
         self.run_id = run_id
         self.sample_id = sample_id
@@ -53,71 +54,61 @@ class WindowRunConfig(QMainWindow):
         self.saved = True
         self.close_on_save = False
         self.force_close = False
+        self.settings = self.parent.settings
+        lang = get_lang(self)
         
-        self.status = self.statusBar()
         
         v1 = QVBoxLayout()
         h1 = QHBoxLayout()
         v2 = QVBoxLayout()
         v3 = QVBoxLayout()
 
-        sample_lbl = QLabel("Sample")
-        self.sample = QComboBox()
-        self.sample.setPlaceholderText(l.rc_select[g.L])
+        self.sample_lbl = QLabel('')
+        self.sample = QComboBox() 
         for sample in self.parent.data[g.S_SAMPLES]:
             self.sample.addItem(sample[g.SA_NAME], sample[g.R_UID_SELF])
         self.sample.currentIndexChanged.connect(self.sample_changed)
-    
 
-        method_lbl = QLabel("Method")
+        self.method_lbl = QLabel('')
         self.method = QComboBox()
-        self.method.setPlaceholderText(l.rc_select[g.L])
-
         for method in self.parent.data[g.S_METHODS]:
             self.method.addItem(method[g.M_NAME], {'type':g.M_FROM_SAMPLE,
                                                    'method': method})
         self.method.currentIndexChanged.connect(self.method_changed)
 
-        but_m_load = QPushButton('load from file')
-        but_m_load.clicked.connect(self.open_method_from_file)
+        self.but_m_load = QPushButton('')
+        self.but_m_load.clicked.connect(self.open_method_from_file)
 
-        device_lbl = QLabel("Device")
+        self.device_lbl = QLabel('')
         self.device = QComboBox()
-        self.device.setPlaceholderText(l.rc_select[g.L])
         for dev in devices:
             self.device.addItem(dev['name'], dev)
         self.device.currentIndexChanged.connect(self.value_changed)
             
-        run_type_lbl = QLabel("Run type")
-        #####################
-        # editable!
-        self.types = [l.rc_type_blank[g.L], l.rc_type_sample[g.L], l.rc_type_stdadd[g.L]]
-        #
-        #####################
-        self.run_type = QComboBox()
-        self.run_type.setPlaceholderText(l.rc_select[g.L])  # set placeholder text
-        self.run_type.addItems(self.types)                  # add all text in correct language
-        for i in range(0, len(self.types)):                 # for each text item:
-            self.run_type.setItemData(i, g.R_TYPES[i])      #   link the corresponding label in English for cross-language data storage
-        
+        self.run_type_lbl = QLabel('')
+        self.run_type = QComboBox()     # Elements are added in self.set_text()
+        for i, typ in enumerate(g.R_TYPES):
+            text = get_text(l.RCF_TYPE_OPTS[typ], lang)
+            data = g.R_TYPES[i]
+            self.run_type.addItem(text, data)
         self.run_type.currentIndexChanged.connect(self.run_type_changed)
 
-        replicates_lbl = QLabel("Repeats")
+        self.replicates_lbl = QLabel('')
         self.replicates = QSpinBox()
         self.replicates.setValue(g.RC_REPS_MIN)
         self.replicates.setMinimum(g.RC_REPS_MIN)
         self.replicates.setMaximum(g.RC_REPS_MAX)
         self.replicates.valueChanged.connect(self.reps_changed)
             
-        self.graph = MethodPlot()
+        self.graph = MethodPlot(self)
         graph_area = QScrollArea()
         graph_area.setObjectName('ov-graph-area')
         graph_area.setWidget(self.graph)
 
-        but_view_method = QPushButton('View method details')
-        but_view_method.clicked.connect(self.view_method)
+        self.but_view_method = QPushButton('')
+        self.but_view_method.clicked.connect(self.view_method)
 
-        notes_lbl = QLabel("Notes")
+        self.notes_lbl = QLabel('')
         self.notes = QLineEdit()
         self.notes.textEdited.connect(self.value_changed)
         
@@ -128,23 +119,23 @@ class WindowRunConfig(QMainWindow):
         v_sample = QVBoxLayout()
         self.w_sample_sample_vol = QDoubleSpinBox()
         self.w_sample_total_vol = QDoubleSpinBox()
-        w_sample_sample_vol_lbl = QLabel('Sample volume [mL]')
-        w_sample_total_vol_lbl = QLabel('Total volume [mL]')
-        v_sample.addLayout(horizontalize([w_sample_sample_vol_lbl, self.w_sample_sample_vol],True))
-        v_sample.addLayout(horizontalize([w_sample_total_vol_lbl, self.w_sample_total_vol], True))
-        g_sample = QGroupBox("Sample parameters")
-        g_sample.setLayout(v_sample)
+        self.w_sample_sample_vol_lbl = QLabel('')
+        self.w_sample_total_vol_lbl = QLabel('')
+        v_sample.addLayout(horizontalize([self.w_sample_sample_vol_lbl, self.w_sample_sample_vol],True))
+        v_sample.addLayout(horizontalize([self.w_sample_total_vol_lbl, self.w_sample_total_vol], True))
+        self.g_sample = QGroupBox('')
+        self.g_sample.setLayout(v_sample)
 
         v_stdadd = QVBoxLayout()
         self.w_stdadd_vol_std = QDoubleSpinBox()
         self.w_stdadd_conc_std = QDoubleSpinBox()
-        w_stdadd_vol_std_lbl = QLabel('Volume standard added [uL]')
+        self.w_stdadd_vol_std_lbl = QLabel('')
         self.stdadd_conc_lbl_pre = 'Standard concentration'
         self.w_stdadd_conc_std_lbl = QLabel(self.stdadd_conc_lbl_pre)
-        v_stdadd.addLayout(horizontalize([w_stdadd_vol_std_lbl, self.w_stdadd_vol_std], True))
+        v_stdadd.addLayout(horizontalize([self.w_stdadd_vol_std_lbl, self.w_stdadd_vol_std], True))
         v_stdadd.addLayout(horizontalize([self.w_stdadd_conc_std_lbl, self.w_stdadd_conc_std], True))
-        g_stdadd = QGroupBox("Standard addition parameters")
-        g_stdadd.setLayout(v_stdadd)
+        self.g_stdadd = QGroupBox('')
+        self.g_stdadd.setLayout(v_stdadd)
 
         ws_in_stack = [self.w_sample_sample_vol,
                        self.w_sample_total_vol,
@@ -156,12 +147,12 @@ class WindowRunConfig(QMainWindow):
             w.setDecimals(3)
                
         self.type_stack.addWidget(w_blank)
-        self.type_stack.addWidget(g_sample)
-        self.type_stack.addWidget(g_stdadd)
+        self.type_stack.addWidget(self.g_sample)
+        self.type_stack.addWidget(self.g_stdadd)
 
-        self.but_new = QPushButton('Ready to run!')
-        self.but_edit = QPushButton('Save changes')
-        self.but_view = QPushButton('Edit configs')
+        self.but_new = QPushButton('')
+        self.but_edit = QPushButton('')
+        self.but_view = QPushButton('')
 
         self.but_new.clicked.connect(self.run_button_clicked)
         self.but_edit.clicked.connect(self.save_changes)
@@ -170,30 +161,32 @@ class WindowRunConfig(QMainWindow):
         self.buts = [self.but_new, self.but_edit, self.but_view]
 
         # Define which widgets are enabled on which modes
-        self.ws_for_new = [self.method, but_m_load, self.device, self.replicates]
+        self.ws_for_new = [self.method, self.but_m_load, self.device, self.replicates]
         self.ws_for_edit = [self.sample, self.run_type, self.w_sample_sample_vol, self.w_sample_total_vol,
                              self.w_stdadd_vol_std, self.w_stdadd_conc_std, self.notes]
-        self.ws_for_view = [but_view_method]
+        self.ws_for_view = [self.but_view_method]
       
         # add widgets to layouts
-        v1.addWidget(sample_lbl)
+        v1.addWidget(self.sample_lbl)
         v1.addWidget(self.sample)
-        v1.addWidget(method_lbl)
-        v1.addLayout(horizontalize([self.method, but_m_load]))
-        v1.addWidget(device_lbl)
+        v1.addWidget(self.method_lbl)
+        v1.addLayout(horizontalize([self.method, self.but_m_load]))
+        v1.addWidget(self.device_lbl)
         v1.addWidget(self.device)
-        v1.addWidget(run_type_lbl)
+        v1.addWidget(self.run_type_lbl)
         v1.addWidget(self.run_type)
         v1.addLayout(self.type_stack)
-        v1.addLayout(horizontalize([replicates_lbl, self.replicates], True))
-        v1.addLayout(horizontalize([notes_lbl, self.notes]))
+        v1.addLayout(horizontalize([self.replicates_lbl, self.replicates], True))
+        v1.addLayout(horizontalize([self.notes_lbl, self.notes]))
         v1.addStretch()
 
         v2.addWidget(graph_area)
-        v2.addWidget(but_view_method)
+        v2.addWidget(self.but_view_method)
 
         h1.addLayout(v2)
         h1.addLayout(v1)
+        
+        self.set_text()
         
         w = QWidget()
         w.setLayout(h1)
@@ -286,11 +279,14 @@ class WindowRunConfig(QMainWindow):
             relays = self.method.currentData()['method'][g.M_EXT_DEVICES]
         self.graph.update_plot(steps, relays, show_labels=False, reps=reps)
 
-    def update_std_add_vol(self):
+    def update_std_add_vol(self, reset_vol=True):
+        lang = get_lang(self)
         if self.method.currentIndex() != g.QT_NOTHING_SELECTED_INDEX:
             method_unit = str(self.method.currentData()['method'][g.M_UNIT])
-            self.w_stdadd_conc_std_lbl.setText(self.stdadd_conc_lbl_pre + ' [' + method_unit + ']')
-            self.w_stdadd_conc_std.setValue(0)
+            pre_text = get_text(l.RCF_CSTD, lang)
+            self.w_stdadd_conc_std_lbl.setText(pre_text + ' [' + method_unit + ']')
+            if reset_vol:
+                self.w_stdadd_conc_std.setValue(0)
             
 
     def update_win(self):
@@ -405,47 +401,48 @@ class WindowRunConfig(QMainWindow):
         not met, an alert is shown to the user and returns False. Thus it only alerts
         user to first criterion that is not met. 
         If all criteria are met, returns True."""
+        lang = get_lang(self)
 
         # Make sure all drop down menus have something selected
         if self.sample.currentIndex() == g.QT_NOTHING_SELECTED_INDEX:
-            show_alert(self, l.alert_header[g.L], 'please select a sample to proceed.')
+            show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_SMPL, lang))
             return False
         
         if self.method.currentIndex() == g.QT_NOTHING_SELECTED_INDEX:
-            show_alert(self, l.alert_header[g.L], 'please select a method to proceed.')
+            show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_METH, lang))
             return False
 
         elif self.device.currentIndex() == g.QT_NOTHING_SELECTED_INDEX:
-            show_alert(self, l.alert_header[g.L], 'please select a device to proceed.')
+            show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_DEVC, lang))
             return False
 
         if not self.method_and_device_compatible():
             return False
 
         elif self.run_type.currentIndex() == g.QT_NOTHING_SELECTED_INDEX:
-            show_alert(self, l.alert_header[g.L], 'please select a run type to proceed.')
+            show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_TYPE, lang))
             return False
 
         # If relevant, validate the parameters specific to the "sample" type run
-        if self.run_type.currentText() == l.rc_type_sample[g.L]:
+        if self.run_type.currentData() == g.R_TYPE_SAMPLE:
             vol_sample = self.w_sample_sample_vol.value()
             vol_total = self.w_sample_total_vol.value()
             if (vol_sample == float(0) or vol_total == float(0)):
-                show_alert(self, l.alert_header[g.L], 'Neither the sample nor total volume can be 0. Please check the sample parameters.')
+                show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_SAM0, lang))
                 return False
             elif (vol_sample > vol_total):
-                show_alert(self, l.alert_header[g.L], 'The sample volume cannot be larger than the total volume. Please check the sample parameters.')
+                show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_STOT, lang))
                 return False
             
         # If relevant, validate the parameters specific to the "standard-addition" type run
-        if self.run_type.currentText() == l.rc_type_stdadd[g.L]:
+        if self.run_type.currentData() == g.R_TYPE_STDADD:
             vol_add = self.w_stdadd_vol_std.value()
             conc = self.w_stdadd_conc_std.value()
             if vol_add == float(0):
-                show_alert(self, l.alert_header[g.L], 'You probably added some standard. Please check the standard addition parameters.')
+                show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_VCC0, lang))
                 return False
             elif conc == float(0):
-                show_alert(self, l.alert_header[g.L], 'The concentration of the standard is probably not 0. Please check the standard addition parameters.')
+                show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_CCC0, lang))
                 return False
 
         return True
@@ -455,84 +452,70 @@ class WindowRunConfig(QMainWindow):
         selected device (self.device) are compatible. If not, shows an alert and
         returns False. Otherwise, returns True"""
 
+        lang = get_lang(self)
+        
         method = self.method.currentData()['method']
         device = self.device.currentData()
+        
 
         # Check whether selected device has enough general purpose input output pins for this method
         if len(device['gpio']) < len(method[g.M_EXT_DEVICES]):
-            show_alert(self, l.alert_header[g.L], 'This device does not have enough input/output pins to control all the external devices in that method.\nPlease try either another device or another method.')
+            show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_GPIO, lang))
             return False
 
         # Check whether the device is compatible with the method's current range
         if not method[g.M_CURRENT_RANGE] in device['Ires']:
-            show_alert(self, l.alert_header[g.L], 'The selected device is not compatible with the current range of the selected method.')
+            show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_IRNG, lang))
             return False
 
         # Check whether the device can handle voltages as large as those called for in the method
         vmin, vmax = get_method_v_extremes(method[g.M_STEPS])
         vmax_abs = max((abs(vmin), abs(vmax)))
         if vmax_abs > device['maxV']:
-            show_alert(self, l.alert_header[g.L], 'The max voltages in the method are too large for the selected device.')
+            show_alert(self, get_text(l.RCF_VLD_TITL, lang), get_text(l.RCF_VLD_VMAX, lang))
             return False
 
         return True
         
 
     def save_method(self):
-
+        lang = get_lang(self)
         # grab the most up to date version of the sample data 
         data = self.parent.data
         method_new = self.method.currentData()['method']
 
         # if this method is already in the file
-        for method in data[g.S_METHODS]:                
+        for method in data[g.S_METHODS]:
             if methods_match(method, method_new):       
                 self.method_id = method[g.R_UID_SELF]   # grab the id of the stored version and return
-                self.status.showMessage('Method saved.', g.SB_DURATION)
                 self.save_config()
                 return
-
         # if this is a brand new method for this sample                                                              
         ids = get_ids(data, g.S_METHODS)                    # get existing method uids      
         self.method_id = get_next_id(ids, g.M_UID_PREFIX)   # generate the next method uid
         method_new[g.M_UID_SELF] = self.method_id           # add that new method uid to this current sweep proile        
-        data[g.S_METHODS].append(method_new)                # append the new sweep profile to the old data
-        #write_data_to_file(self.parent.path, data)          # write the data back to the file!
-
-        self.status.showMessage('Saving method...')
-        self.parent.start_async_save(g.SAVE_TYPE_METHOD_TO_SAMPLE, [method_new], onSuccess=self.after_save_method_success, onError=self.after_save_method_error)
+        
+        #self.parent.start_async_save(g.SAVE_TYPE_METHOD_TO_SAMPLE, [method_new], onSuccess=self.after_save_method_success, onError=self.after_save_method_error)
+        self.parent.start_async_save(g.SAVE_TYPE_METHOD_TO_SAMPLE, [method_new], onSuccess=self.after_save_method_success)
    
     def after_save_method_success(self):
-        print('method save SUCCESS')
-        self.status.showMessage('Method saved.', g.SB_DURATION)
         self.save_config()
         
-    def after_save_method_error(self):
-        print('method save ERROR')
-        self.status.showMessage('ERROR on method save.', g.SB_DURATION_ERROR)       
-
+    
     def save_config(self):
+        #lang = get_lang(self)
+        
         self.set_run_id()                       # make sure the correct run id is set 
         new_data = self.get_config_data_dict()  # get data dict without reps
         reps = self.get_replicate_list()        # get reps as a list
         new_data[g.R_REPLICATES] = reps         # add reps list as value to data dict
 
-        print(new_data)
-        # Then start the save!   
-        self.status.showMessage('Saving run configuration...')
-        self.parent.start_async_save(g.SAVE_TYPE_RUN_NEW, [new_data], onSuccess=self.after_save_config_success, onError=self.after_save_config_error)
-        print('ASYNC SAVER LAUNCHED!')
+        self.parent.start_async_save(g.SAVE_TYPE_RUN_NEW, [new_data], onSuccess=self.after_save_config_success)
         
     def after_save_config_success(self):
-        print('AFTERSHAVE SUCCESS!')
-        self.status.showMessage('Run configuration saved.', g.SB_DURATION)
         self.saved = True
         self.run_runs()
-           
-    def after_save_config_error(self):
-        print('AFTERSHAVE eRr0rrr!')
-        self.status.showMessage('ERROR: Changes were not saved.', g.SB_DURATION_ERROR)
-
+   
     def save_changes(self):
         if self.parent.process:                     # If there is an ongoing parent process (save, load, run, etc.)
             return                                  #   do nothing (ignore button press)
@@ -543,7 +526,7 @@ class WindowRunConfig(QMainWindow):
         if form_is_valid:                           # If form is valid:
             # Check if this will mess with any calculations
             reps = get_all_reps_from_run_id(self.parent.data, self.run_id)              
-            continue_action, calcs_to_archive = check_calc_conflict(self.parent.data, reps)
+            continue_action, calcs_to_archive = check_calc_conflict(self, self.parent.data, reps)
             if not continue_action:
                 return
 
@@ -553,11 +536,9 @@ class WindowRunConfig(QMainWindow):
             cb_suc = self.after_save_changes_success
             cb_err = self.after_save_changes_error
             cb_calc = partial(self.parent.start_async_save, g.SAVE_TYPE_CALCS_ARCHIVE, [True, calcs_to_archive], cb_suc, cb_err)     # get callback to update calc archive status
-            self.status.showMessage('Saving run configuration...')                                                                                          #   callback calls run config after save routine on completion
             self.parent.start_async_save(g.SAVE_TYPE_RUN_MOD, [self.run_id, new_data], onSuccess=cb_calc, onError=cb_err)      # run save with callback
 
     def after_save_changes_success(self):
-        self.status.showMessage('All changes saved.', g.SB_DURATION)
         self.saved = True
         if self.close_on_save:
             self.close()
@@ -565,7 +546,6 @@ class WindowRunConfig(QMainWindow):
             self.set_mode_view()
            
     def after_save_changes_error(self):
-        self.status.showMessage('ERROR: Changes were not saved.', g.SB_DURATION_ERROR)
         self.close_on_save = False
 
     def run_runs(self):
@@ -655,22 +635,34 @@ class WindowRunConfig(QMainWindow):
         self.mode = g.WIN_MODE_NEW                      # Set the mode flag
         self.toggle_widget_editability()                # enable the appropriate widgets for this mode
         self.set_button_bar(self.but_new)               # Make sure the button specific to this mode is visible
-        self.setWindowTitle("Run configuration | New")  # Set the window title to indicate current mode
-
+        self.set_title()
+        
     def set_mode_edit(self):
         """Sets window mode to editing the configuration of an already-completed run"""
         self.mode = g.WIN_MODE_EDIT                     
         self.toggle_widget_editability()
         self.set_button_bar(self.but_edit)
-        self.setWindowTitle("Run configuration | Edit")  
+        self.set_title()  
 
     def set_mode_view(self):
         """Sets window mode to viewing the configuration of an already-completed run"""
         self.mode = g.WIN_MODE_VIEW_ONLY
         self.toggle_widget_editability()
         self.set_button_bar(self.but_view)
-        self.setWindowTitle("Run configuration | View")
+        self.set_title()
 
+    def set_title(self):
+        lang = get_lang(self)
+        
+        title = get_text(l.RCF_TITL_BSE, lang) + ' | '
+        if self.mode == g.WIN_MODE_NEW:
+            title = title + get_text(l.RCF_TITL_NEW, lang)
+        elif self.mode == g.WIN_MODE_EDIT:
+            title = title + get_text(l.RCF_TITL_EDT, lang)
+        elif self.mode == g.WIN_MODE_VIEW_ONLY:
+            title = title + get_text(l.RCF_TITL_VIE, lang)
+        self.setWindowTitle(title)
+            
     def toggle_widget_editability(self):
         """Depending on the current mode, enables/greys-out certain widgets"""
         if self.mode == g.WIN_MODE_NEW:
@@ -705,6 +697,62 @@ class WindowRunConfig(QMainWindow):
     #   4. accept_close                     #
     #                                       #
     #########################################
+   
+        
+    def set_text(self):
+        lang = get_lang(self)
+        
+        self.set_title()
+        txt(self.sample_lbl, l.RCF_SAMP, lang)
+        txt(self.method_lbl, l.RCF_METH, lang)
+        txt(self.but_m_load, l.RCF_LOAD, lang)
+        txt(self.device_lbl, l.RCF_DEVC, lang)
+        txt(self.run_type_lbl, l.RCF_TYPE, lang)
+        txt(self.replicates_lbl, l.RCF_REPS, lang)
+        txt(self.but_view_method, l.RCF_VMTH, lang)
+        txt(self.notes_lbl, l.RCF_NOTE, lang)
+        txt(self.w_sample_sample_vol_lbl, l.RCF_VSPL, lang)
+        txt(self.w_sample_total_vol_lbl, l.RCF_VTOT, lang)
+        txt(self.g_sample, l.RCF_GSMP, lang)
+        txt(self.w_stdadd_vol_std_lbl, l.RCF_VSTD, lang)
+        txt(self.g_stdadd, l.RCF_GSTD, lang)
+        txt(self.but_new, l.RCF_BNEW, lang)
+        txt(self.but_edit, l.RCF_BEDT, lang)
+        txt(self.but_view, l.RCF_BVIE, lang)
+        
+        for w in (self.sample, self.method, self.device, self.run_type):
+            w.setPlaceholderText(get_text(l.RCF_SLCT, lang))
+        
+        for i, typ in enumerate(g.R_TYPES):             #Run types
+           text = get_text(l.RCF_TYPE_OPTS[typ], lang)  
+           self.run_type.setItemText(i, text)           # update display text
+       
+        self.update_std_add_vol(reset_vol=False)        
+            
+            
+        
+            
+        
+    
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
     
     def event(self, event):                                 # General purpose event handler
         if event.type() == QEvent.Type.ActivationChange:    # Check if the event is changing the activation status of the window
@@ -729,7 +777,8 @@ class WindowRunConfig(QMainWindow):
         if self.force_close:
             self.accept_close(event)
         elif not self.saved and self.mode == g.WIN_MODE_EDIT:
-            confirm = saveMessageBox(self)
+            lang = get_lang(self)
+            confirm = saveMessageBox(lang)
             resp = confirm.exec()
             if resp == QMessageBox.StandardButton.Save:
                 event.ignore()

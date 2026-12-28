@@ -112,11 +112,13 @@ class WindowMethod(QMainWindow):
         
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.parent = parent
+        self.children = None                    # Change to [] if this window has kids :P
+        setup_status_bar(self)                  # inits status bar, sets up progress bar
         self.mode = mode
         self.path = path
         self.method_id = method_id
         self.mode_changable = mode_changable
-
+        self.settings = self.parent.settings
         self.saved = True
         self.analysis_change = False
         self.adding = False     # flag for whether step is being added
@@ -127,7 +129,9 @@ class WindowMethod(QMainWindow):
         self.steps = []
         self.selected = []
         self.relays = []
-        self.status = self.statusBar()
+        
+        
+        self.adjusting_width = False
         
         self.dl_val = 0
         self.changing_unit = False
@@ -135,47 +139,46 @@ class WindowMethod(QMainWindow):
         # Method name field
         self.name = QLineEdit()
         self.name.setObjectName('ov-method-name')
-        self.name.setPlaceholderText('Profile name')
         self.name.textChanged.connect(self.changed_name)
     
         # Define method-wide parameters
-        dt_lbl_0 = QLabel('Sample frequency:')   # sample frequency
+        self.dt_lbl_0 = QLabel('')   # sample frequency
         self.dt = QDoubleSpinBox()
-        dt_lbl_1 = QLabel('Hz')
+        self.dt_lbl_1 = QLabel('')     # Sample frequency unit
         self.dt.setMinimum(g.M_SAMPLE_FREQ_MIN)
         self.dt.setMaximum(g.M_SAMPLE_FREQ_MAX)
         self.dt.setValue(1)
         self.dt.valueChanged.connect(self.changed_value)
 
-        current_range_lbl = QLabel("Device current range")  # Current range
+        self.current_range_lbl = QLabel('')  # Current range
         self.current_range = QComboBox()
-        self.current_range.setPlaceholderText('Select...')
         for cr in g.CURRENT_RANGES:    
             self.current_range.addItem(cr)
         self.current_range.currentIndexChanged.connect(self.changed_value)
 
-        gRelay = QGroupBox('External devices')
+        self.gRelay = QGroupBox('')
         self.vRelay = QVBoxLayout()
         self.vRelay.addStretch()
-        gRelay.setLayout(self.vRelay)
+        self.gRelay.setLayout(self.vRelay)
 
         # Graph stuff
-        self.hide_plot_lbls = QCheckBox('Hide plot labels')
+        self.hide_plot_lbls = QCheckBox('')
         self.hide_plot_lbls.stateChanged.connect(self.refresh_graph)
-        self.graph = MethodPlot()
+        self.graph = MethodPlot(self)
         graph_area = QScrollArea()
         graph_area.setObjectName('ov-graph-area')
         graph_area.setWidget(self.graph)
 
         # Initialize scroll area for steps
-        self.profile_chart = QScrollArea()          
+        self.profile_chart = QProfileScrollArea(self)
+        self.profile_chart.setObjectName('profile-chart')
 
         # Create buttons for the different window states
-        self.but_new_save = QPushButton('Save')
-        self.but_edit_save = QPushButton('Save')
-        self.but_edit_save_as = QPushButton('Save as')
-        self.but_view_only = QPushButton('Edit')
-        self.but_edit_name_only = QPushButton('Save')
+        self.but_new_save = QPushButton('')
+        self.but_edit_save = QPushButton('')
+        self.but_edit_save_as = QPushButton('')
+        self.but_view_only = QPushButton('')
+        self.but_edit_name_only = QPushButton('')
 
         self.but_new_save.clicked.connect(self.start_save)
         self.but_edit_save.clicked.connect(self.start_save)
@@ -190,11 +193,11 @@ class WindowMethod(QMainWindow):
                      self.but_edit_name_only]
 
         v1 = QVBoxLayout()
-        v1.addLayout(horizontalize([dt_lbl_0, self.dt, dt_lbl_1], True))
-        v1.addLayout(horizontalize([current_range_lbl, self.current_range], True))
+        v1.addLayout(horizontalize([self.dt_lbl_0, self.dt, self.dt_lbl_1], True))
+        v1.addLayout(horizontalize([self.current_range_lbl, self.current_range], True))
         v1.addStretch()
-        g1 = QGroupBox('Method parameters')
-        g1.setLayout(v1)
+        self.g1 = QGroupBox('')
+        self.g1.setLayout(v1)
 
         #####################################
         #                                   #
@@ -202,56 +205,56 @@ class WindowMethod(QMainWindow):
         #                                   #
         #####################################
 
-        peak_min_lbl = QLabel("Min")
-        peak_max_lbl = QLabel("Max")
+        self.peak_min_lbl = QLabel('')
+        self.peak_max_lbl = QLabel('')
         self.peak_min = QDoubleSpinBox()
         self.peak_max = QDoubleSpinBox()
         self.peak_min.setMinimum(-999)
         self.peak_max.setMinimum(-999)
         self.peak_min.valueChanged.connect(self.analysis_impacted)
         self.peak_max.valueChanged.connect(self.analysis_impacted)
-        peak_min_unit_lbl = QLabel("V")
-        peak_max_unit_lbl = QLabel("V")
+        self.peak_min_unit_lbl = QLabel('')
+        self.peak_max_unit_lbl = QLabel('')
 
         g_peak_lay = QVBoxLayout()
-        g_peak_lay.addLayout(horizontalize([peak_min_lbl, self.peak_min, peak_min_unit_lbl], True))
-        g_peak_lay.addLayout(horizontalize([peak_max_lbl, self.peak_max, peak_max_unit_lbl], True))
-        g_peak = QGroupBox("Expected peak location")
-        g_peak.setLayout(g_peak_lay)
+        g_peak_lay.addLayout(horizontalize([self.peak_min_lbl, self.peak_min, self.peak_min_unit_lbl], True))
+        g_peak_lay.addLayout(horizontalize([self.peak_max_lbl, self.peak_max, self.peak_max_unit_lbl], True))
+        self.g_peak = QGroupBox('')
+        self.g_peak.setLayout(g_peak_lay)
 
-        sg_window_lbl = QLabel("Window length")
-        sg_order_lbl = QLabel("Order of polynomial fit")
+        self.sg_window_lbl = QLabel('')
+        self.sg_order_lbl = QLabel('')
         self.sg_window = QSpinBox()
         self.sg_order = QSpinBox()
         self.sg_window.setRange(0,999999)
         self.sg_order.setRange(0,99)
-        self.g_sg = QGroupBox("Use Savitzky-Golay smoothing")
+        self.g_sg = QGroupBox('')
         self.sg_window.valueChanged.connect(self.analysis_impacted)
         self.sg_order.valueChanged.connect(self.analysis_impacted)
         self.g_sg.toggled.connect(self.analysis_impacted)
         g_sg_lay = QVBoxLayout()
-        g_sg_lay.addLayout(horizontalize([sg_window_lbl, self.sg_window], True))
-        g_sg_lay.addLayout(horizontalize([sg_order_lbl, self.sg_order], True))
+        g_sg_lay.addLayout(horizontalize([self.sg_window_lbl, self.sg_window], True))
+        g_sg_lay.addLayout(horizontalize([self.sg_order_lbl, self.sg_order], True))
         self.g_sg.setCheckable(True)
         self.g_sg.setLayout(g_sg_lay)
 
-        lp_order_lbl = QLabel("Order")
-        lp_freq_lbl = QLabel("Critical frequency")
+        self.lp_order_lbl = QLabel('')
+        self.lp_freq_lbl = QLabel('')
         self.lp_order = QSpinBox()
         self.lp_freq = QDoubleSpinBox()
-        self.g_lp = QGroupBox("Use Low-pass Butterworth smoothing")
+        self.g_lp = QGroupBox('')
         self.g_lp.toggled.connect(self.analysis_impacted)
         self.lp_order.valueChanged.connect(self.analysis_impacted)
         self.lp_freq.valueChanged.connect(self.analysis_impacted)
         g_lp_lay = QVBoxLayout()
-        g_lp_lay.addLayout(horizontalize([lp_order_lbl, self.lp_order], True))
-        g_lp_lay.addLayout(horizontalize([lp_freq_lbl, self.lp_freq], True))
+        g_lp_lay.addLayout(horizontalize([self.lp_order_lbl, self.lp_order], True))
+        g_lp_lay.addLayout(horizontalize([self.lp_freq_lbl, self.lp_freq], True))
         self.g_lp.setCheckable(True)
         self.g_lp.setLayout(g_lp_lay)
 
         vA = QVBoxLayout()
         
-        vA.addWidget(g_peak)
+        vA.addWidget(self.g_peak)
         vA.addWidget(self.g_sg)
         vA.addWidget(self.g_lp)
         vA.addStretch()
@@ -265,33 +268,32 @@ class WindowMethod(QMainWindow):
         #                                   #
         #####################################
 
-        unit_lbl = QLabel("Unit")
+        self.unit_lbl = QLabel('')
         self.unit = QComboBox()
         for key in g.UNIT_CONV_CONC.keys():
             self.unit.addItem(key, g.UNIT_CONV_CONC[key])
         self.unit.currentIndexChanged.connect(self.changed_unit)
 
-        ci_lbl = QLabel("Confidence level")
+        self.ci_lbl = QLabel('')
         self.ci = QComboBox()
         for i, c in enumerate(g.M_CONFS):
             self.ci.addItem(c, g.M_CONFS_DATA[i])
         self.ci.currentIndexChanged.connect(self.changed_value)
 
-        self.dl_lbl_base = "Detection limit"
-        self.dl_lbl = QLabel(self.dl_lbl_base)
+        self.dl_lbl = QLabel('')
         self.dl = QDoubleSpinBox()
         self.dl.setRange(0, 9999)
         self.dl.setDecimals(3)
         self.dl.setValue(0)
         self.dl.valueChanged.connect(self.changed_dl)
+        self.changed_unit()
+        
 
         vC = QVBoxLayout()
-        vC.addLayout(horizontalize([unit_lbl, self.unit], True))
-        vC.addLayout(horizontalize([ci_lbl, self.ci], True))
+        vC.addLayout(horizontalize([self.unit_lbl, self.unit], True))
+        vC.addLayout(horizontalize([self.ci_lbl, self.ci], True))
         vC.addLayout(horizontalize([self.dl_lbl, self.dl], True))
         vC.addStretch()
-
-        
 
         wCalc = QWidget()
         wCalc.setLayout(vC)
@@ -319,59 +321,58 @@ class WindowMethod(QMainWindow):
             #################################
             
             # Step-specific inputs
-            step_name_lbl = QLabel('Step name')
+            self.step_name_lbl = QLabel('')
             self.step_name = QLineEdit()
             self.step_name.setMaxLength(24)
 
-            data_collect_lbl = QLabel('On this step collect:')
+            self.data_collect_lbl = QLabel('')
             self.data_collect = QComboBox()
-            self.data_collect.addItem('None', g.M_DATA_NONE)
-            self.data_collect.addItem('Data', g.M_DATA_SIGNAL)
-            self.data_collect.addItem('Background', g.M_DATA_BACKGROUND)
+            self.data_collect.addItem('', g.M_DATA_NONE)
+            self.data_collect.addItem('', g.M_DATA_SIGNAL)
+            self.data_collect.addItem('', g.M_DATA_BACKGROUND)
             
-            step_type_lbl = QLabel('Step type')
+            self.step_type_lbl = QLabel('')
             self.step_type = QComboBox()                                        # Create dropdown menu
-            self.step_type.setPlaceholderText('Select...')                      # Add placeholder text for when nothing is selected
-            for sp_type in g.M_TYPES:                                          # Loop thru types (defined in globals)
-                self.step_type.addItem(l.sp_types[sp_type][g.L])                # Add each type to the dropdown menu
+            for datum in g.M_TYPES:                                             # Loop thru types (defined in globals)
+                self.step_type.addItem('', datum)                               # Create item for each type in combobox
             self.step_type.currentIndexChanged.connect(self.step_type_changed)  # Each time the dropdown selection is changed, connect to fn
 
-            self.but_add_step = QPushButton(l.sp_add_btn[g.L])
+            self.but_add_step = QPushButton('')
             self.but_add_step.clicked.connect(self.add_step)
 
             # Set up type-specific parameters if the user selects CONSTANT VOLTAGE'
-            const_v_lbl = QLabel('Voltage [V]')
+            self.const_v_lbl = QLabel('')
             self.const_v = QDoubleSpinBox()
             self.const_v.setMinimum(g.M_V_MIN)
-            const_t_lbl = QLabel('Duration [s]')
+            self.const_t_lbl = QLabel('')
             const_t = QDoubleSpinBox()
             const_t.setMaximum(g.M_T_MAX)
             
             v_const = QVBoxLayout()
-            v_const.addLayout(horizontalize([const_v_lbl, self.const_v]))
-            v_const.addLayout(horizontalize([const_t_lbl, const_t]))
+            v_const.addLayout(horizontalize([self.const_v_lbl, self.const_v]))
+            v_const.addLayout(horizontalize([self.const_t_lbl, const_t]))
             v_const.addStretch()
             w_const = QWidget()
             w_const.setLayout(v_const)
 
             # Set up type-specific parameters if the user selects RAMP 
-            ramp_v_start_lbl = QLabel('Start voltage [V]')
+            self.ramp_v_start_lbl = QLabel('')
             self.ramp_v_start = QDoubleSpinBox()
             self.ramp_v_start.setMinimum(g.M_V_MIN)
-            ramp_v_end_lbl = QLabel('End voltage [V]')
+            self.ramp_v_end_lbl = QLabel('')
             self.ramp_v_end = QDoubleSpinBox()
             self.ramp_v_end.setMinimum(g.M_V_MIN)
 
-            ramp_scan_rate_lbl = QLabel('Scan rate [V/s]')
+            self.ramp_scan_rate_lbl = QLabel('')
             self.ramp_scan_rate = QDoubleSpinBox()
             self.ramp_scan_rate.setMaximum(g.M_SCAN_RATE_MAX)
             ramp_t = QDoubleSpinBox()
             ramp_t.setDecimals(12)
             
             v_ramp = QVBoxLayout()
-            v_ramp.addLayout(horizontalize([ramp_v_start_lbl, self.ramp_v_start]))
-            v_ramp.addLayout(horizontalize([ramp_v_end_lbl, self.ramp_v_end]))
-            v_ramp.addLayout(horizontalize([ramp_scan_rate_lbl, self.ramp_scan_rate]))
+            v_ramp.addLayout(horizontalize([self.ramp_v_start_lbl, self.ramp_v_start]))
+            v_ramp.addLayout(horizontalize([self.ramp_v_end_lbl, self.ramp_v_end]))
+            v_ramp.addLayout(horizontalize([self.ramp_scan_rate_lbl, self.ramp_scan_rate]))
             v_ramp.addStretch()
             w_ramp = QWidget()
             w_ramp.setLayout(v_ramp)
@@ -391,9 +392,9 @@ class WindowMethod(QMainWindow):
 
             # Set up the group box where user enters step information
             v2a = QVBoxLayout()
-            v2a.addLayout(horizontalize([data_collect_lbl,self.data_collect]))
+            v2a.addLayout(horizontalize([self.data_collect_lbl,self.data_collect]))
             v2a.addWidget(QHLine())
-            v2a.addLayout(horizontalize([step_type_lbl,self.step_type]))
+            v2a.addLayout(horizontalize([self.step_type_lbl,self.step_type]))
             v2a.addLayout(self.s_type)
 
             v2b = QVBoxLayout()
@@ -405,62 +406,57 @@ class WindowMethod(QMainWindow):
             hstep.addLayout(v2b)
 
             v2 = QVBoxLayout()
-            v2.addLayout(horizontalize([step_name_lbl,self.step_name]))
+            v2.addLayout(horizontalize([self.step_name_lbl,self.step_name]))
             v2.addLayout(hstep)
             v2.addWidget(self.but_add_step)
 
-            self.g_step = QGroupBox(l.sp_add_step[g.L])
+            self.g_step = QGroupBox('')
             self.g_step.setObjectName('add-edit-step')
             self.g_step.setLayout(v2)           
-            #policy = self.g_step.sizePolicy()      # get existing size policy of g_step
-            #policy.setRetainSizeWhenHidden(True)   # modify policy so that g1 takes up space regardless of whether shown or hidden
-            #self.g_step.setSizePolicy(policy)      # set g_step's size policy to the modified version.
-
+            
             # Buttons to manipulate steps
-            but_up = QPushButton()
-            but_down = QPushButton()
+            self.but_up = QPushButton()
+            self.but_down = QPushButton()
             self.but_add = QPushButton()
             self.but_edit = QPushButton()
-            but_dup = QPushButton()
-            but_del = QPushButton()
-            but_up.setIcon(QIcon(g.ICON_UP))
-            but_down.setIcon(QIcon(g.ICON_DOWN))
+            self.but_dup = QPushButton()
+            self.but_del = QPushButton()
+            self.but_up.setIcon(QIcon(g.ICON_UP))
+            self.but_down.setIcon(QIcon(g.ICON_DOWN))
             self.but_add.setIcon(QIcon(g.ICON_PLUS))
             self.but_edit.setIcon(QIcon(g.ICON_EDIT))
-            but_dup.setIcon(QIcon(g.ICON_DUP))
-            but_del.setIcon(QIcon(g.ICON_TRASH))
-            but_up.setToolTip('Raise')
-            but_down.setToolTip('Lower')
-            self.but_add.setToolTip('Add new step')
-            self.but_edit.setToolTip('Edit step')
-            but_dup.setToolTip('Duplicate step(s)')
-            but_del.setToolTip('Delete step(s)')
-            but_up.clicked.connect(self.row_move_up)
-            but_down.clicked.connect(self.row_move_down)
+            self.but_dup.setIcon(QIcon(g.ICON_DUP))
+            self.but_del.setIcon(QIcon(g.ICON_TRASH))
+            self.but_up.setToolTip('')
+            self.but_down.setToolTip('')
+            self.but_dup.setToolTip('')
+            self.but_del.setToolTip('')
+            self.but_up.clicked.connect(self.row_move_up)
+            self.but_down.clicked.connect(self.row_move_down)
             self.but_add.clicked.connect(self.add_new_step)
             self.but_edit.clicked.connect(self.edit_step)
-            but_dup.clicked.connect(self.row_duplicate)
-            but_del.clicked.connect(self.row_delete)
+            self.but_dup.clicked.connect(self.row_duplicate)
+            self.but_del.clicked.connect(self.row_delete)
             self.but_add.setObjectName('ov-btn-add')
 
             # Create lists of buttons for managing enabled/greyed-out status
             self.buts_one_selected = [self.but_edit]
-            self.buts_mult_selected = [but_up, but_down, but_dup, but_del]
-            self.buts_inactive_while_editing = [self.but_add, but_up, but_down, but_dup, but_del]
+            self.buts_mult_selected = [self.but_up, self.but_down, self.but_dup, self.but_del]
+            self.buts_inactive_while_editing = [self.but_add, self.but_up, self.but_down, self.but_dup, self.but_del]
             self.buts_inactive_while_adding = [self.but_edit]
 
             vleft = QVBoxLayout()
-            vleft.addLayout(horizontalize([g1, gRelay]))
+            vleft.addLayout(horizontalize([self.g1, self.gRelay]))
             vleft.addWidget(QHLine())
             vleft.addStretch()
             vleft.addWidget(self.g_step)
             vleft.addWidget(self.profile_chart)
-            vleft.addLayout(horizontalize([but_up, but_down]))
-            vleft.addLayout(horizontalize([self.but_add, self.but_edit, but_dup, but_del]))
+            vleft.addLayout(horizontalize([self.but_up, self.but_down]))
+            vleft.addLayout(horizontalize([self.but_add, self.but_edit, self.but_dup, self.but_del]))
 
         else:                                               # if neither NEW nor EDIT modes 
             vleft = QVBoxLayout()
-            vleft.addLayout(horizontalize([g1, gRelay]))
+            vleft.addLayout(horizontalize([self.g1, self.gRelay]))
             vleft.addWidget(QHLine())
             vleft.addStretch()
             vleft.addWidget(self.profile_chart)
@@ -476,21 +472,26 @@ class WindowMethod(QMainWindow):
         vright.addWidget(self.graph)
         vright.addWidget(self.hide_plot_lbls)
         
-        hConfig = QHBoxLayout()
-        hConfig.addLayout(vleft)
-        hConfig.addLayout(vright)
-        wConfig = QWidget()
-        wConfig.setLayout(hConfig)
+        wleft = QWidget()
+        wleft.setLayout(vleft)
+        wright = QWidget()
+        wright.setLayout(vright)
         
-        tab_layout = QTabWidget()
-        tab_layout.setTabPosition(QTabWidget.TabPosition.North)
-        tab_layout.addTab(wConfig, 'Configuration')
-        tab_layout.addTab(wAnalysis, 'Analysis')
-        tab_layout.addTab(wCalc, 'Calculation')
+        wConfig = QSplitter()
+        wConfig.setChildrenCollapsible(False)
+        wConfig.setOrientation(Qt.Orientation.Horizontal)
+        wConfig.addWidget(wleft)
+        wConfig.addWidget(wright)
+        
+        self.wTab = QTabWidget()
+        self.wTab.setTabPosition(QTabWidget.TabPosition.North)
+        self.wTab.addTab(wConfig, '')
+        self.wTab.addTab(wAnalysis, '')
+        self.wTab.addTab(wCalc, '')
 
         v1 = QVBoxLayout()
         v1.addWidget(self.name)
-        v1.addWidget(tab_layout)
+        v1.addWidget(self.wTab)
         w = QWidget()
         w.setLayout(v1)
 
@@ -502,6 +503,7 @@ class WindowMethod(QMainWindow):
             self.init_step_form_values()
 
         self.init_values()
+        self.set_text()
 
         if not self.mode == g.WIN_MODE_NEW: 
             self.set_values()
@@ -518,9 +520,10 @@ class WindowMethod(QMainWindow):
 
     def init_step_form_values(self):
         #Reset title
-        self.g_step.setTitle(l.sp_add_step[g.L])
-        self.but_add_step.setText(l.sp_add_btn[g.L])
-       
+        lang = get_lang(self)
+        txt(self.g_step, l.MTH_BTN_ADD, lang)
+        txt(self.but_add_step, l.MTH_STEP_BTN_ADD, lang)
+
         # Reset all values common to all runs
         self.step_name.setText('')
         self.data_collect.setCurrentIndex(0)
@@ -626,11 +629,12 @@ class WindowMethod(QMainWindow):
         self.changed_value()            # and run routing for a calc being impacted (changes to any analysis may impact a calc)
 
     def changed_unit(self):
+        lang = get_lang(self)
         self.changing_unit = True
         unit = self.unit.currentText()                                          # When the unit is changed
         dl_newunit = convert_conc_from_file_unit(self.dl_val, unit)
         self.dl.setValue(dl_newunit)                                            # Update the detection limit to match the new unit
-        self.dl_lbl.setText(self.dl_lbl_base + ' ['+unit+']')                   # And update the label to match as well.
+        self.dl_lbl.setText(get_text(l.MTH_CALC_DL_BASE, lang) + ' ['+unit+']')                   # And update the label to match as well.
         self.changed_value()
         self.changing_unit = False
 
@@ -660,6 +664,7 @@ class WindowMethod(QMainWindow):
         self.set_button_bar([self.but_new_save])
         self.toggle_widget_editability()
         self.reset_save_trackers()
+        self.saved = False
 
     def set_mode_edit(self):
         self.mode = g.WIN_MODE_EDIT
@@ -752,15 +757,17 @@ class WindowMethod(QMainWindow):
         self.refresh_relays()  
 
     def relay_edited(self, i):
+        lang = get_lang(self)
         self.saved = False
         txt = self.vRelay.children()[i].itemAt(1).widget().text()
         self.relays[i] = txt
         if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
-            self.vStepRelays.itemAt(i).widget().setText(txt+' on during step?')
+            self.vStepRelays.itemAt(i).widget().setText(get_text(l.MTH_STEP_RELAY_0, lang)+txt+get_text(l.MTH_STEP_RELAY_1, lang))
         self.refresh_list()    
 
 
     def refresh_relays(self):
+        lang = get_lang(self)
         # clear upper relay content
         for child in self.vRelay.children():
             for i in reversed(range(child.count())):
@@ -770,8 +777,8 @@ class WindowMethod(QMainWindow):
 
         # reset relay boxes in upper pane     
         for i,relay in enumerate(self.relays):                      # For each relay
-            txt = QLabel("Relay "+str(i+1)+" controls:")            # Create the label
-            fill = get_relay_text(relay, i)                         # Get the value for the textbox
+            txt = QLabel(get_text(l.MTH_EXTDEV_RELAY_0, lang)+str(i+1)+get_text(l.MTH_EXTDEV_RELAY_1, lang))            # Create the label
+            fill = get_relay_text(self, relay, i)                         # Get the value for the textbox
             val = QLineEdit()                                       # Create the textbox
             if relay == "":                                         # If no device name has been entered by user
                 val.setPlaceholderText(fill)                        #   Set placeholder text
@@ -785,7 +792,9 @@ class WindowMethod(QMainWindow):
             h.addWidget(val)
             
             if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
-                delete = QPushButton('delete')                          # Add a delete button to each row
+                delete = QPushButton('')                          # Add a delete button to each row
+                delete.setIcon(QIcon(g.ICON_TRASH))
+                delete.setToolTip(get_text(l.TT_DEL, lang))
                 delete.clicked.connect(partial(self.delete_relay, i))   # When the delete button is pushed, do some stuff
                 h.addWidget(delete)
             else:
@@ -801,11 +810,13 @@ class WindowMethod(QMainWindow):
         if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
 
             # Add 'add' button back in to upper pane
-            self.add_relay_but = QPushButton('Add external device')
+            self.add_relay_but = QPushButton()
+            self.add_relay_but.setIcon(QIcon(g.ICON_PLUS))
+            self.add_relay_but.setToolTip(get_text(l.MTH_EXTDEV_ADD, lang))
             self.add_relay_but.clicked.connect(self.add_relay)
             h = QHBoxLayout()
             h.addWidget(self.add_relay_but)
-            self.vRelay.insertLayout(self.vRelay.count()-1, h)
+            self.vRelay.insertLayout(0, h)
             if len(self.relays) >= g.M_RELAY_MAX:
                 self.add_relay_but.setEnabled(False)
             else:
@@ -818,13 +829,10 @@ class WindowMethod(QMainWindow):
                     self.vStepRelays.itemAt(i).widget().setParent(None)
 
             for i, relay in enumerate(self.relays):
-                fill = get_relay_text(relay, i)                         # Get the value for the textbox
-                step_chk = QCheckBox(fill+' on during step?')           # Add a checkbox to the "Add/Edit Step" pane for this relay
+                fill = get_relay_text(self, relay, i)                         # Get the value for the textbox
+                step_chk = QCheckBox(get_text(l.MTH_STEP_RELAY_0, lang)+fill+get_text(l.MTH_STEP_RELAY_1, lang))           # Add a checkbox to the "Add/Edit Step" pane for this relay
                 self.vStepRelays.insertWidget(self.vStepRelays.count()-1, step_chk)
-                
-                
-            
-
+        
         self.refresh_list()             # refresh steps pane (as it contains references to releays)
 
         
@@ -840,11 +848,12 @@ class WindowMethod(QMainWindow):
 
     
     def set_step_values_for_editing(self, step):
+        lang = get_lang(self)
         self.init_step_form_values()                     # initialize all form values
         
         # Modify title and button text
-        self.g_step.setTitle(l.sp_edit_step[g.L])
-        self.but_add_step.setText(l.sp_edit_btn[g.L])
+        txt(self.g_step, l.MTH_BTN_EDIT, lang)
+        txt(self.but_add_step, l.MTH_STEP_BTN_EDIT, lang)
         
         # Set top values to values from step
         self.step_name.setText(step[g.M_STEP_NAME])
@@ -886,28 +895,13 @@ class WindowMethod(QMainWindow):
             self.update_highlights()
             if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
                 self.update_buttons()
+            self.scroll_area_resized()
         except Exception as e:
             print('here, issue with refreshing the list!')
             print(e)
 
-    '''def erase_list_visualization(self):
-        """ Erases the content of the current sweep list that is displayed"""
-        w = self.profile_chart.findChild(QWidget)
-        lay = w.layout()
-        print(w)
-        print(lay)
-        print(lay.count)
-        try:
-            for i in reversed(range(lay.count())):
-                print(lay.itemAt(i).widget())
-                lay.itemAt(i).widget().setParent(None)
-        except Exception as e:
-            print('<---issue erasing!')
-            print(e)
-            print('--->')
-            return'''
-
     def update_buttons(self):
+        lang = get_lang(self)
         yes = []
         no = []
         if self.editing:
@@ -930,68 +924,53 @@ class WindowMethod(QMainWindow):
 
 
     def build_new_list(self):
-
-        #print(self.steps)
+        lang = get_lang(self)
 
         grid = QGridLayout()
         grid.setHorizontalSpacing(0)
         grid.setVerticalSpacing(0)
 
-        
         for i, step in enumerate(self.steps):
             #### TO ADD MORE WIDGETS TO THIS LAYOUT, DEFINE THEM HERE
             step_type = step[g.M_TYPE]
             w_name = QLabel(step[g.M_STEP_NAME])
             
-            
-            w_volt = QLabel()
-            w_t = QLabel()
+            w_volt = QLabel('')
+            w_t = QLabel('')
             t = step[g.M_T]
             
             if step_type == g.M_CONSTANT:
-                w_volt = QLabel('const: '+str(step[g.M_CONST_V])+'V')
-                w_t = QLabel(str(t)+'s')
+                w_volt.setText(get_text(l.MTH_DISP_CONST, lang)+str(step[g.M_CONST_V])+get_text(l.MTH_V, lang))
+                w_t.setText(str(t)+get_text(l.MTH_S, lang))
             elif step_type == g.M_RAMP:
                 v0 = step[g.M_RAMP_V1]
                 vf = step[g.M_RAMP_V2]
                 sr = self.ramp_duration_to_scan_rate(v0, vf, t)
-                w_volt.setText('ramp: '+str(v0)+'V'+' --> '+str(vf)+'V')
-                w_t = QLabel(str(sr)+'V/s')
+                w_volt.setText(get_text(l.MTH_DISP_CONST, lang)+str(v0)+get_text(l.MTH_V, lang)+' --> '+str(vf)+get_text(l.MTH_V, lang))
+                w_t.setText(str(sr)+get_text(l.MTH_V_S, lang))
 
             
             ws_relay = []
             for j,relay in enumerate(self.relays):
-                w = QLabel()
-                name = get_relay_text(relay, j)
-                w.setToolTip(name+' OFF')
+                w = QLabel('')
+                name = get_relay_text(self, relay, j)
+                w.setToolTip(name+get_text(l.MTH_DISP_RELAY_OFF, lang))
                 if j in step[g.M_RELAYS_ON]:
                     w.setPixmap(QPixmap(g.ICON_RELAY[j]))
-                    w.setToolTip(name+' ON')
+                    w.setToolTip(name+get_text(l.MTH_DISP_RELAY_ON, lang))
                 ws_relay.append(w)
 
-            '''w_stir = QLabel()
-            w_stir.setToolTip('Stirrer OFF')
-            if step[g.M_STIR]:
-                w_stir.setPixmap(QPixmap(g.ICON_STIR))
-                w_stir.setToolTip('Stirrer ON')
-
-            w_vib = QLabel()
-            w_vib.setToolTip('Vibrator OFF')
-            if step[g.M_VIBRATE]:
-                w_vib.setPixmap(QPixmap(g.ICON_VIB))
-                w_vib.setToolTip('Vibrator ON')'''
-
             w_collect = QLabel()
-            w_collect.setToolTip('Data collection OFF')
+            w_collect.setToolTip(get_text(l.MTH_DISP_DATA_OFF, lang))
             if step[g.M_DATA_COLLECT]==g.M_DATA_SIGNAL:
                 w_collect.setPixmap(QPixmap(g.ICON_MEASURE))
-                w_collect.setToolTip('Collecting SIGNAL')
+                w_collect.setToolTip(get_text(l.MTH_DISP_SIGNAL, lang))
             elif step[g.M_DATA_COLLECT]==g.M_DATA_BACKGROUND:
                 w_collect.setPixmap(QPixmap(g.ICON_BACKGROUND))
-                w_collect.setToolTip('Collecting BACKGROUND')
+                w_collect.setToolTip(get_text(l.MTH_DISP_BACKGROUND, lang))
             
-            '''ws = [w_name, w_volt, w_t, w_stir, w_vib, w_collect]'''
             ws = [w_name, w_volt, w_t] + ws_relay + [w_collect]
+            #ws = [w_name, w_volt, w_t, ws_relay, w_collect]
             ####### THEN ADD THEM TO THE ws LIST. THATS IT YAYYYYY 
 
             if (i%2 == 0):
@@ -1004,8 +983,9 @@ class WindowMethod(QMainWindow):
                 w.setObjectName(obj_name)
                 w.setProperty('row', i)
                 grid.addWidget(w, i, j)
-
-        grid.setColumnStretch(4,1)
+        
+        if self.steps:
+            grid.setColumnStretch(len(ws)-1,1)
          
         self.w_pc = QWidget()                       # Initialize widget that sits within scroll area
         self.w_pc.setLayout(grid)
@@ -1110,7 +1090,6 @@ class WindowMethod(QMainWindow):
         self.selected = new_selected
         self.refresh_list()
         self.changed_value()
-
             
 
     def edit_step(self):
@@ -1123,7 +1102,7 @@ class WindowMethod(QMainWindow):
         self.editing = True
         self.update_buttons()
         self.but_edit.setIcon(QIcon(g.ICON_X))
-        self.but_edit.setToolTip('Cancel')
+        self.setTT_cancel(self.but_edit)
         step = self.steps[self.selected[0]]
         self.set_step_values_for_editing(step)
         self.g_step.show()
@@ -1131,7 +1110,7 @@ class WindowMethod(QMainWindow):
 
     def hide_edit_step(self):
         self.but_edit.setIcon(QIcon(g.ICON_EDIT))
-        self.but_edit.setToolTip('Cancel')
+        self.setTT_edit(self.but_edit)
         self.g_step.hide()                              # hide the add/edit step pane
         self.init_step_form_values()                     # and wipe the form 
         self.editing = False
@@ -1153,6 +1132,7 @@ class WindowMethod(QMainWindow):
             self.selected = []
         self.refresh_list()
         self.changed_value()
+        
 
     def blockify(self, i_list):
 
@@ -1186,18 +1166,30 @@ class WindowMethod(QMainWindow):
         self.update_buttons()
         self.g_step.show()
         self.but_add.setIcon(QIcon(g.ICON_X))
-        self.but_add.setToolTip('Cancel')
+        self.setTT_cancel(self.but_add)
 
-    def hide_new_step_pane(self):
+    def hide_new_step_pane(self):        
         self.g_step.hide()                              # hide the pane
         self.but_add.setIcon(QIcon(g.ICON_PLUS))    # make sure the add icon is a + (instead of an x) 
         self.but_edit.setIcon(QIcon(g.ICON_EDIT))    # make sure the add icon is a + (instead of an x)
-        self.but_add.setToolTip('Add new step')
+        self.setTT_add(self.but_add)
+        self.setTT_edit(self.but_edit)
         self.adding = False
         self.editing = False
         self.init_step_form_values()                     # and wipe the form
         self.update_buttons()
         
+    def setTT_cancel(self, but):
+        lang = get_lang(self)
+        but.setToolTip(get_text(l.MTH_BTN_CANCEL, lang))
+    
+    def setTT_add(self, but):
+        lang = get_lang(self)
+        but.setToolTip(get_text(l.MTH_BTN_ADD, lang))
+        
+    def setTT_edit(self, but):
+        lang = get_lang(self)
+        but.setToolTip(get_text(l.MTH_BTN_EDIT, lang))
 
     def add_step(self):
         
@@ -1257,6 +1249,8 @@ class WindowMethod(QMainWindow):
         return False
 
     def validate_step(self):
+        lang = get_lang(self)
+        error_ttl = get_text(l.DIALOG_ERROR_TTL, lang)
         #########################33##########
         #
         #   FOR TESTING ONLY, COMMENT TO RUN
@@ -1266,30 +1260,35 @@ class WindowMethod(QMainWindow):
         #####################################
 
         if self.step_type.currentIndex() == g.QT_NOTHING_SELECTED_INDEX:    # make sure there is a type selected
-            show_alert(self, 'Error!', 'Please select a type of run')
+            msg = get_text(l.MTH_DLG_STEP_ERR_TYP, lang)
+            show_alert(self, error_ttl, msg)
             return False
         
         step_type = g.M_TYPES[self.step_type.currentIndex()]
         if self.ts[step_type].value() == 0: # make sure there is a duration
             if step_type != g.M_RAMP:       # don't flag this error if type is ramp because instead we ask for scan rate 
-                show_alert(self, 'Error!', 'Please set a duration longer than 0 for this step')
+                msg = get_text(l.MTH_DLG_STEP_ERR_DUR, lang)
+                show_alert(self, error_ttl, msg)
                 return False
     
         if step_type == g.M_RAMP:
             v1 = self.ramp_v_start.value()
             v2 = self.ramp_v_end.value()
             if v1 == v2:
-                show_alert(self, 'Error!', 'The endpoints of this ramp have the same value, if this is what you want, please consider a constant volutage. Otherwise...typo?')
+                msg = get_text(l.MTH_DLG_STEP_ERR_CONSTRAMP, lang)
+                show_alert(self, error_ttl, msg)
                 return False
             if self.ramp_scan_rate.value() == 0:
-                show_alert(self, 'Error!', 'Please set a scan rate greater than 0.')
+                msg = get_text(l.MTH_DLG_STEP_ERR_SCANRATE, lang)
+                show_alert(self, error_ttl, msg)
                 return False
             
         return True
 
     def start_save(self, save_as=False):
+        lang = get_lang(self)
         if self.saved and not save_as:
-            self.status.showMessage('All changes saved.', g.SB_DURATION)
+            self.status.showMessage(get_text(l.SB_SAVE_ALREADY, lang), g.SB_DURATION)
             if self.mode == g.WIN_MODE_VIEW_WITH_MINOR_EDITS:
                 self.set_mode_view()
         else:
@@ -1304,8 +1303,10 @@ class WindowMethod(QMainWindow):
     
     def method_save_as(self):     
         # get the actual filename and path from user
+        lang = get_lang(self)
         initial_name = guess_filename(self.name.text())+g.METHOD_EXT
-        self.path = QFileDialog.getSaveFileName(self, 'Save method', initial_name, g.METHOD_FILE_TYPES)[0]
+        save_ttl = get_text(l.SAVE, lang)
+        self.path = QFileDialog.getSaveFileName(self, save_ttl, initial_name, g.METHOD_FILE_TYPES)[0]
             
         if not self.path or self.path == '':    # if the user didn't select a path
             self.set_buttons_enabled()
@@ -1313,52 +1314,50 @@ class WindowMethod(QMainWindow):
         self.method_save()                      # save the file!
 
     def method_save(self):
+        lang = get_lang(self)
         # if saving a local method, make sure we update impacted calcs and delete impacted analyses
         if self.mode == g.WIN_MODE_VIEW_WITH_MINOR_EDITS:
             tasks = []
-            for run in self.parent.data[g.S_RUNS]:
+            data = self.parent.data
+            for run in data[g.S_RUNS]:
                 if run[g.R_UID_METHOD] == self.method_id:
-                    reps = get_all_reps_from_run_id(self.parent.data, run[g.R_UID_SELF])
+                    reps = get_all_reps_from_run_id(data, run[g.R_UID_SELF])
                     for rep in reps:
                         tasks.append(rep)
             # Check analyses
             analyses_to_delete = []
             if self.analysis_change:
-                continue_action, analyses_to_delete = check_analysis_conflict(self.parent.data, tasks)
+                continue_action, analyses_to_delete = check_analysis_conflict(self, data, tasks)
                 if not continue_action:
                     self.set_buttons_enabled()
                     return
 
             # Check calcs
-            calcs_to_update = []
-            continue_action, calcs_to_update = check_calc_conflict(self.parent.data, tasks)
+            calcs_to_archive = []
+            continue_action, calcs_to_archive = check_calc_conflict(self, data, tasks)
             if not continue_action:
                 self.set_buttons_enabled()
                 return
-            
-            
-            
-            
 
         # Gather all the inputs in the method into a dictionary
         data = self.gather_inputs()
 
-        
         if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:     # If we are working on an .ovm (method) file
             self.start_async_overwrite(data)                                #   just dump all the data in, overwriting what is already ther
         else:                                                               # If we are workign in an .ovs (sample) file
-            self.status.showMessage('Saving method...')                     #   We have to be a bit more nuanced. Using an async save
+            self.status.showMessage(get_text(l.SB_SAVE_STRT, lang))                     #   We have to be a bit more nuanced. Using an async save
             data[g.M_UID_SELF] = self.method_id                             #   process here to update the relevant part of the existing
                                                                             #   .ovs file
             cb_suc = self.after_save_method_success
             cb_err = self.after_save_method_error
 
-            unit = data[g.M_UNIT]
+            '''unit = data[g.M_UNIT]
             dl = data[g.M_DETECTION_LIMIT]
             conf = data[g.M_CONF] 
+            '''
 
             cb_analysis = partial(self.parent.start_async_save, g.SAVE_TYPE_ANALYSES_DEL, [analyses_to_delete], cb_suc, cb_err)     # Callback to delete analyses after method is saved
-            cb_calcs = partial(self.parent.start_async_save, g.SAVE_TYPE_CALCS_FROM_METHOD, [unit, dl, conf, calcs_to_update], cb_analysis, cb_err)
+            cb_calcs = partial(self.parent.start_async_save, g.SAVE_TYPE_CALCS_ARCHIVE, [True, calcs_to_archive], cb_analysis, cb_err)
             
             self.parent.start_async_save(g.SAVE_TYPE_METHOD_MOD, [self.method_id, data], onSuccess=cb_calcs, onError=cb_err)
 
@@ -1408,19 +1407,18 @@ class WindowMethod(QMainWindow):
         return data
         
     def start_async_overwrite(self, toWrite):
+        lang = get_lang(self)
         self.process = QProcess()
         self.process.readyReadStandardOutput.connect(self.handle_overwrite_stdout)
         self.process.readyReadStandardError.connect(self.handle_overwrite_stderr)
         self.process.finished.connect(partial(self.handle_finished_overwrite))
-        self.status.showMessage("Saving method...")
-        print('got here!')
+        self.status.showMessage(get_text(l.SB_SAVE_STRT, lang))
+        set_prog_on_family(self, True)
         
         if g.PROC_RUN_FROM == g.PROC_RUN_FROM_PYTHON:
             self.process.start(g.PROC_PYTHON_CMD, [g.PROC_SCRIPT_PYTHON, g.PROC_TYPE_OVERWRITE, self.path, str(toWrite)])
         else:
             self.process.start(g.PROC_SCRIPT, [g.PROC_TYPE_OVERWRITE, self.path, str(toWrite)])
-
-        
 
     def handle_overwrite_stdout(self):
         data = self.process.readAllStandardOutput()
@@ -1435,6 +1433,7 @@ class WindowMethod(QMainWindow):
         self.save_error_flag = True
 
     def handle_finished_overwrite(self):
+        set_prog_on_family(self, False)
         if self.save_error_flag:# If run errored
             self.after_save_method_error()                                                         
         else:                                                                           # If the run succeeded
@@ -1443,8 +1442,9 @@ class WindowMethod(QMainWindow):
         self.process = None                                                             # Wipe the process from memory
         
     def after_save_method_success(self):
+        lang = get_lang(self)
         self.saved = True
-        self.status.showMessage('Method saved.', g.SB_DURATION)
+        self.status.showMessage(get_text(l.SB_SAVE_GOOD, lang), g.SB_DURATION)
         self.set_buttons_enabled()
         if self.close_on_save:
             self.close()
@@ -1454,37 +1454,44 @@ class WindowMethod(QMainWindow):
             self.set_mode_edit()
 
     def after_save_method_error(self):
-        self.status.showMessage('ERROR: Method did not save.', g.SB_DURATION_ERROR)
+        lang = get_lang(self)
+        self.status.showMessage(get_text(l.SB_SAVE_ERRR, lang), g.SB_DURATION_ERROR)
         self.set_buttons_enabled()
 
 
 
     def validate_method(self):
+        lang = get_lang(self)
+        error_ttl = get_text(l.DIALOG_ERROR_TTL, lang)
+        warn_data_col = get_text(l.MTH_DLG_WARN_DATA_COL, lang)
+        warn_clc_set = get_text(l.MTH_DLG_CALC_SETTINGS, lang)
+        
+        
         #################
         #   NAME        #
         #################
-        print('validating!')
-        if not self.name.text():                                                                # if there is no method name
-            show_alert(self, 'Error!', 'Please name this method.')
+        if not self.name.text():  
+                                                              # if there is no method name
+            show_alert(self, error_ttl, get_text(l.MTH_DLG_ERROR_NAME, lang))
             return False
         if len(self.name.text()) < 3:                                                         # if method name is too short
-            show_alert(self, 'Error!', 'Method name must contain at least three characters.')
+            show_alert(self, error_ttl, get_text(l.MTH_DLG_ERROR_NAME_3CHR, lang))
             return False
 
         #################
         #   CONFIG TAB  #
         #################
         if self.dt.value() == float(0):                                                       # if there is no dt set
-            show_alert(self, 'Error!', 'Please select a sample frequency greater than 0.')
+            show_alert(self, error_ttl, get_text(l.MTH_DLG_ERROR_FREQ, lang))
             return False
         if self.current_range.currentIndex() == g.QT_NOTHING_SELECTED_INDEX:                  # if there is no current range selected
-            show_alert(self, 'Error!', 'Please select a current range.')
+            show_alert(self, error_ttl, get_text(l.MTH_DLG_ERROR_CURR, lang))
             return False
         if len(self.steps) == 0:                                                              # if no steps have been added
-            show_alert(self, 'Error!', 'Please add at least one step to the method.')
+            show_alert(self, error_ttl, get_text(l.MTH_DLG_ERROR_1STEP, lang))
             return False
         if "" in self.relays:
-            show_alert(self, 'Error!', 'Please enter a device name for all external devices/relays.')
+            show_alert(self, error_ttl,get_text(l.MTH_DLG_ERROR_DEVNAME, lang) )
             return False
         signal_steps = []
         background_steps = []
@@ -1494,53 +1501,56 @@ class WindowMethod(QMainWindow):
             elif step[g.M_DATA_COLLECT] == g.M_DATA_BACKGROUND:
                 background_steps.append(step)
         if len(signal_steps) == 0:       # More than 1 signal collection step in method
-            resp = show_warning("Warning: data collection", "Just a heads up, this method will not collect any data.\nAre you sure you want to continue?")   
+            resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_NO_DATA, lang))   
             if not resp: return False
         if len(signal_steps) > 1:       # More than 1 signal collection step in method
-            resp = show_warning("Warning: data collection", "Just a heads up, this method has multiple data collection steps.\nAre you sure you want to continue?")   
+            resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_MULT_DATA, lang))   
             if not resp: return False
         if len(background_steps) > 1:   # More than 1 background collection step in method
-            resp = show_warning("Warning: data collection", "Just a heads up, this method has multiple background data collection steps.\nAre you sure you want to continue?")   
+            resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_MULT_BACk, lang))   
             if not resp: return False
         if len(signal_steps) == 1 and len(background_steps) == 1:
             sig = signal_steps[0]
             bac = background_steps[0]
             if sig[g.M_TYPE] != bac[g.M_TYPE]:      # Signal and background steps are different types
-                resp = show_warning("Warning: data collection", "Just a heads up, the data and background collection steps are of different types.\nAre you sure you want to continue?")   
+                resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_TYPES, lang))   
                 if not resp: return False
             else:
                 if sig[g.M_TYPE] == g.M_CONSTANT:   # Signal and background steps are same type but values don't match (CONSTANT)
                     if sig[g.M_CONST_V] != bac[g.M_CONST_V] or sig[g.M_T] != bac[g.M_T]:
-                        resp = show_warning("Warning: data collection", "Just a heads up, the data and background collection steps have differnt values.\nAre you sure you want to continue?")   
+                        resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_VALS, lang))   
                         if not resp: return False
                         
                 elif sig[g.M_TYPE] == g.M_RAMP:     # Signal and background steps are same type but values don't match (RAMP)
                     if sig[g.M_RAMP_V1] != bac[g.M_RAMP_V1] or sig[g.M_RAMP_V2] != bac[g.M_RAMP_V2] or sig[g.M_T] != bac[g.M_T]:
-                        resp = show_warning("Warning: data collection", "Just a heads up, the data and background collection steps have differnt values.\nAre you sure you want to continue?")   
+                        resp = show_warning(self, warn_data_col, get_text(l.MTH_DLG_ERROR_DATA_VALS, lang))   
                         if not resp: return False
 
         ###################
         #   ANALYSIS TAB  #
         ###################
         if self.peak_min.value() >= self.peak_max.value():
-            show_alert(self, 'Error!', 'Please ensure that a valid range is given for peak location (Analysis tab).')
+            show_alert(self, error_ttl, get_text(l.MTH_DLG_ERROR_PEAK_LOC, lang))
             return False
         if self.g_sg.isChecked() and signal_steps:
             freq = self.dt.value()
             dur = signal_steps[0][g.M_T]
             samples = int(freq * dur)
             if self.sg_window.value() >= samples:
-                show_alert(self, 'Error!', 'The Savitzky-Golay window must be smaller than '+str(samples)+', the total number of data points collected (Analysis tab).')
+                msg = get_text(l.MTH_DLG_ERROR_SG_WINDOW1, lang)
+                msg = msg + str(samples)
+                msg = msg + get_text(l.MTH_DLG_ERROR_SG_WINDOW2, lang)
+                show_alert(self, error_ttl, msg)
                 return False
             if self.sg_order.value() >= self.sg_window.value():
-                show_alert(self, 'Error!', 'The Savitzky-Golay order must be smaller than the window size (Analysis tab).')
+                show_alert(self, error_ttl, get_text(l.MTH_DLG_ERROR_SG_ORDER, lang))
                 return False
            
         ###################
         #   CALC TAB      #
         ###################
         if not self.dl.value():
-            resp = show_warning("Warning: calculation settings", "No detection limit has been set (Calculation tab).\nAre you sure you want to continue?")   
+            resp = show_warning(self, warn_clc_set, get_text(l.MTH_DLG_ERROR_DL, lang))   
             if not resp: return False
             
         
@@ -1554,10 +1564,21 @@ class WindowMethod(QMainWindow):
         self.graph.update_plot(self.steps, self.relays, show_labels=lbls, show_xticks=lbls)
 
     def set_header(self):  
-        if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT :
-            self.setWindowTitle('Method Builder | '+self.name.text())   
-        else:
-            self.setWindowTitle('View method | '+self.name.text())
+        lang = get_lang(self)
+        
+        # Grab the first part of the header based on the mode
+        if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT: # New or edit in builder
+            t = get_text(l.MTH_HEAD_BUILDER, lang)
+        elif self.mode == g.WIN_MODE_VIEW_ONLY:                         # View method
+            t = get_text(l.MTH_HEAD_VIEW, lang)
+        else:                                                           # Make minor modifications to used method
+            t = get_text(l.MTH_HEAD_MODIFY, lang)
+        
+        # If the method has been named, include the name on the header
+        if self.name.text():
+            t = t + ' | ' + self.name.text()
+            
+        self.setWindowTitle(t)
 
     def ramp_scan_rate_to_duration(self):
 
@@ -1586,9 +1607,116 @@ class WindowMethod(QMainWindow):
         """Necessary function, called by parent, when data is updated. Please, do not delete!"""
         return
         
+    def set_text(self):
+        lang = get_lang(self)
+        
+        # Window header
+        self.set_header()
+        
+        # Method name
+        self.name.setPlaceholderText(get_text(l.MTH_NAME, lang))
+        
+        # Tab names
+        for i in range(0, self.wTab.count()):
+            self.wTab.setTabText(i, get_text(l.MTH_TABS[i], lang))
+        
+        # Group: Method parameters
+        txt(self.g1, l.MTH_G_MPARAMS, lang)
+        txt(self.dt_lbl_0, l.MTH_PARAM_DT_0, lang)                      # Sample frequency
+        txt(self.dt_lbl_1, l.MTH_PARAM_DT_1, lang)
+        txt(self.current_range_lbl, l.MTH_PARAM_CURR_RANGE, lang)       # Device current range
+        self.current_range.setPlaceholderText(get_text(l.RCF_SLCT, lang))
+        
+        # Group: External devices
+        txt(self.gRelay, l.MTH_G_EXTDEV, lang)
+        self.refresh_relays()                   # Update lang stuff in ext devices groupbox and graph
+        
+        # Text under graph
+        txt(self.hide_plot_lbls, l.MTH_HIDE_LBLS, lang)
+        
+        if self.mode == g.WIN_MODE_NEW or self.mode == g.WIN_MODE_EDIT:
+            
+            # Add/edit step
+            self.hide_new_step_pane()   #Hide this pane (loses changes, sorry!) to reset text upon reopen
+            txt(self.step_name_lbl, l.MTH_STEP_NAME, lang)
+            txt(self.data_collect_lbl, l.MTH_STEP_COLLECT, lang)
+            txt(self.data_collect, l.MTH_STEP_COLLECT_TYPES, lang)          # Fill collection type dropdown`
+            txt(self.step_type_lbl, l.MTH_STEP_TYPE, lang)
+            self.step_type.setPlaceholderText(get_text(l.RCF_SLCT, lang))
+            txt(self.step_type, l.MTH_STEP_TYPES, lang)                     # Fill step type dropdown
+            txt(self.const_v_lbl, l.MTH_STEP_CONST_V, lang)
+            txt(self.const_t_lbl, l.MTH_STEP_CONST_T, lang)
+            txt(self.ramp_v_start_lbl, l.MTH_STEP_RAMP_V0, lang)
+            txt(self.ramp_v_end_lbl, l.MTH_STEP_RAMP_V1, lang)
+            txt(self.ramp_scan_rate_lbl, l.MTH_STEP_RAMP_SCANRATE, lang)   
+
+            # Configuration button tooltips
+            self.but_up.setToolTip(get_text(l.TT_UP, lang))
+            self.but_down.setToolTip(get_text(l.TT_DOWN, lang))
+            self.but_dup.setToolTip(get_text(l.TT_DUP, lang))
+            self.but_del.setToolTip(get_text(l.TT_DEL, lang))
+        
+        # Refresh list to reset lang
+        self.refresh_list()
+        
+        # Analysis tab:
+        txt(self.peak_min_lbl, l.MTH_ANLY_MIN, lang)    # Expected location groupbox
+        txt(self.peak_max_lbl, l.MTH_ANLY_MAX, lang)
+        txt(self.peak_min_unit_lbl, l.MTH_V, lang)
+        txt(self.peak_max_unit_lbl, l.MTH_V, lang)
+        txt(self.g_peak, l.MTH_GBOX_PEAK, lang)
+        
+        txt(self.sg_window_lbl, l.MTH_SAVGOL_LEN, lang) # Savitzky-Golay smoothing
+        txt(self.sg_order_lbl, l.MTH_SAVGOL_ORDER, lang)
+        txt(self.g_sg, l.MTH_SAVGOL_TTL, lang)
+        
+        txt(self.lp_order_lbl, l.MTH_LP_ORDER, lang)
+        txt(self.lp_freq_lbl, l.MTH_LP_FREQ, lang)
+        txt(self.g_lp, l.MTH_LP_TTL, lang)
+        
+        # Calculation tab
+        txt(self.unit_lbl, l.MTH_CALC_UNIT, lang)
+        txt(self.ci_lbl, l.MTH_CALC_CONF, lang)
+        self.changed_unit()
+        
+        # Bottom buttons
+        txt(self.but_new_save, l.SAVE, lang)
+        txt(self.but_edit_save, l.SAVE, lang)
+        txt(self.but_edit_save_as, l.SAVE_AS, lang)
+        txt(self.but_view_only, l.EDIT, lang)
+        txt(self.but_edit_name_only, l.SAVE, lang)
+        
+    def scroll_area_resized(self):
+        if self.adjusting_width:
+            return
+        self.adjusting_width = True
+        try:
+            sa = self.profile_chart
+            if sa:
+                w = False
+                try: w = sa.widget()
+                except: pass
+                if w:
+                    wid_sa = sa.width()
+                    wid_win = self.width()
+                    sa_border_wid = 1*2                 # accounts for border on left and right!
+                    wid = wid_sa - sa_border_wid        # match our width to the qscrollarea width (minus any border width)
+                    sbar = sa.verticalScrollBar()
+                    if sbar.isVisible():                # if the scrollbar is visible
+                        wid = wid - sbar.width() - 1    # adjust our width accordingly
+                    w.setMinimumWidth(wid)
+                    w.setMaximumWidth(wid)
+            self.adjusting_width = False
+        except Exception as e:
+            print('ERROR in window resize handler:')
+            print(e)
+        
+        
+        
     def closeEvent(self, event):
         if not self.saved:
-            confirm = saveMessageBox()
+            lang = get_lang(self)
+            confirm = saveMessageBox(lang)
             resp = confirm.exec()
             if resp == QMessageBox.StandardButton.Save:
                 event.ignore()
@@ -1609,5 +1737,10 @@ class WindowMethod(QMainWindow):
         closeEvent.accept()
         
         
-            
-        
+class QProfileScrollArea(QScrollArea):
+    def __init__(self, parent):
+        super(QScrollArea, self).__init__()
+        self.parent = parent
+
+    def resizeEvent(self, event):
+        self.parent.scroll_area_resized()

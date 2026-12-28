@@ -44,10 +44,16 @@ class SubsetToolbar(NavigationToolbar2QT):
 
 class VoltamogramCanvas(FigureCanvasQTAgg):
     def __init__(self, parent, width=5, height=4, dpi=100, title=False):
-        fig = Figure(figsize=(width, height), dpi=dpi)
-        if title:
-            fig.suptitle(title)
-        self.axes = fig.add_subplot(111)
+        self.parent = parent
+        self.show_title = title
+        self.settings = None
+        get_settings(self)
+        
+        self.fig = Figure(figsize=(width, height), dpi=dpi)
+        super().__init__(self.fig)
+        
+        self.set_text()
+        self.axes = self.fig.add_subplot(111)
         
         ####### FIGURE OUT PLOTS IN DARK MODE ######
         #
@@ -57,8 +63,13 @@ class VoltamogramCanvas(FigureCanvasQTAgg):
         #fig.patch.set_facecolor('#000000')
         #
         ################################################
+          
+    def set_text(self):
+        get_settings(self)
+        lang = get_lang(self)
         
-        super().__init__(fig)
+        if self.show_title:         # Update the canvas title if applicable
+            self.fig.suptitle(get_text(l.VGM_TTL, lang))
 
 class VoltamogramPlot(QMainWindow):
     def __init__(self, parent, title=False):
@@ -70,6 +81,8 @@ class VoltamogramPlot(QMainWindow):
         self.dragging_end = False
         self.dragging_peak = False
         self.drag_index = 0
+        self.settings = None
+        get_settings(self)
             
         size_mm = g.APP.primaryScreen().physicalSize()
         width_in = size_mm.width() * g.MM2IN
@@ -79,7 +92,7 @@ class VoltamogramPlot(QMainWindow):
                                             height=height_in, dpi=100, title=title)    
         toolbar = SubsetToolbar(self.canvas, self)                                          # set canvas toolbar
 
-        self.set_axis_labels()
+        #self.set_axis_labels()
         self.axes = self.canvas.axes
 
         self.colors = ['deeppink','limegreen','chocolate','mediumturquoise','gold','purple','red','blue']
@@ -91,13 +104,15 @@ class VoltamogramPlot(QMainWindow):
 
         widget = QWidget()              # Add layout to central widget of QMainWindow and show!
         widget.setLayout(layout)
+        
+        
+        self.set_text()
+        
         self.setCentralWidget(widget)
         self.show()
-
-
-    def set_axis_labels(self):
-        self.canvas.axes.set_xlabel('Voltage [V]')
-        self.canvas.axes.set_ylabel('Current [uA]')
+        
+    def get_settings(self):
+        self.settings = self.parent.settings
 
     def plot_rep(self, rep, subbackground=True, showsmoothed=False, showraw=True, predictpeak=False, color='black', linestyle='solid', lbl=''):
         if rep[g.R_DATA]:
@@ -107,27 +122,12 @@ class VoltamogramPlot(QMainWindow):
             x = x.reshape(x.shape[0])
             y = np.array(pd.DataFrame(rep[g.R_DATA])[[g.R_DATA_CURR]].values)
             y = y.reshape(y.shape[0])
-            '''x = self.resize_data(x, g.VOG_RESIZE)
-            y = self.resize_data(y, g.VOG_RESIZE)'''
 
             if rep[g.R_BACKGROUND]:
                 x_back = np.array(pd.DataFrame(rep[g.R_BACKGROUND])[[g.R_DATA_VOLT]].values)
                 x_back = x_back.reshape(x_back.shape[0])
                 y_back = np.array(pd.DataFrame(rep[g.R_BACKGROUND])[[g.R_DATA_CURR]].values)
                 y_back = y_back.reshape(y_back.shape[0])
-
-                ###### DO NOT RESIZE EITHER SIGNAL OR BACKGROUND
-                #
-                '''
-                if x.size > x_back.size:
-                    x_back = self.resize_data(x_back, x.size)
-                    y_back = self.resize_data(y_back, x.size)
-                elif x.size < x_back.size:
-                    x = self.resize_data(x, x_back.size)
-                    y = self.resize_data(y, x_back.size)
-                '''
-                #
-                ##################################################
 
             else:
                 x_back, y_back = (np.zeros(0), np.zeros(0))
@@ -760,9 +760,6 @@ class VoltamogramPlot(QMainWindow):
                     method_id = run[g.R_UID_METHOD]
                     method = get_method_from_file_data(all_data, method_id)
                     
-
-
-
                     for fullrep in fullrun[g.R_REPLICATES]:
                         if fullrep[g.R_UID_SELF] == rep_id:
                             found = True
@@ -805,8 +802,13 @@ class VoltamogramPlot(QMainWindow):
             if indexer in runs_displayed:
                 lbl = ''
             else:
-                if onerun: lbl = rep['run_uid']+', '+rep['rep_uid']
-                else: lbl = rep['run_uid']
+                lang = get_lang(self)   #self.settings[g.SET_LANG]
+                run_num = get_run_num(rep['run_uid'])  
+                lbl = get_text(l.VGM_RUN_ABRV, lang) + run_num                
+                if onerun: 
+                    rep_num = get_rep_num(rep['rep_uid'])
+                    lbl = lbl +', ' + get_text(l.VGM_REP_ABRV, lang) + rep_num
+
 
             if color:
                 lcolor=color
@@ -942,3 +944,13 @@ class VoltamogramPlot(QMainWindow):
                 g.A_DERIV_RIGHT: deriv_r,
                 g.A_DERIV_MEAN: deriv_avg,
                 g.A_AREA: area}
+                
+    def set_text(self):
+        get_settings(self)
+        lang = get_lang(self)
+        
+        self.canvas.set_text()                                  # Set text on canvas
+        self.canvas.axes.set_xlabel(get_text(l.VGM_XLBL, lang)) # Set x label
+        self.canvas.axes.set_ylabel(get_text(l.VGM_YLBL, lang)) # Set y label
+        self.canvas.draw_idle()                                 # Update canvas to reflect changes
+        

@@ -115,7 +115,7 @@ class WindowWelcome(QMainWindow):
         w = QWidget()
         w.setLayout(v2)
         
-        self.set_text(self.settings[g.SET_LANG])
+        self.set_text()
         
         
         
@@ -151,8 +151,9 @@ class WindowWelcome(QMainWindow):
         return self.children[-1]
 
     def new_session(self):
-        title = 'New lab session'
-        text = 'Lab session name:'
+        lang = get_lang(self)
+        title = get_text(l.WEL_DIALOG_TTL, lang)
+        text = get_text(l.WEL_DIALOG_MSG, lang)
         text, ok = QInputDialog.getText(self, title, text)
 
         if ok:
@@ -184,6 +185,15 @@ class WindowWelcome(QMainWindow):
             if not path:                # if no path is passed, ask the user to pick a file path
                 path = get_path_from_user(self, 'session')
             if path:                    # if the path is passed or if the user selected a valid path:
+                
+                
+                
+                print(path)
+                print(type(path))
+                
+                
+                
+                path = str(path)
                 self.new_win_one_with_value(WindowMain(self, path), 'path', path)
             # if user didn't select a path, do nothing
         except Exception as e:
@@ -213,14 +223,14 @@ class WindowWelcome(QMainWindow):
     def open_settings(self):
         self.new_win_one_of_type(WindowSettings(self))
      
-    def set_text(self, lang):
-        print('setting text on WELCOME')
+    def set_text(self):
+        lang = get_lang(self)
         self.setWindowTitle(l.WEL_TITLE[lang])                 # Title of window (on header bar)
         txt(self.lbl_about, l.WEL_INFO, lang)                  # Info text with links, version, release, etc.
-        self.g1.setTitle(l.WEL_SESH[lang])                     # Upper groupbox (lab session)
+        txt(self.g1, l.WEL_SESH, lang)                         # Upper groupbox (lab session)
         txt(self.but_sample_new, l.WEL_NEW_SESH, lang)         # New lab session
         txt(self.but_sample_open, l.WEL_OPN_SESH, lang)        # Open lab session
-        self.g2.setTitle(l.WEL_METH[lang])                     # Lower groupbox (Method)
+        txt(self.g2, l.WEL_METH, lang)                         # Lower groupbox (Method)
         txt(self.but_config_new, l.WEL_NEW_METH, lang)         # New method
         txt(self.but_config_open, l.WEL_OPN_METH, lang)        # Open method
 
