@@ -87,7 +87,7 @@ Follow these instructions if you want to build this python code into a Windows .
 
 #### Create executable to launch OpenVoltam
 7. Use PyInstaller to convert OpenVoltam.py into executable (`py -m PyInstaller OpenVoltam.spec`)
-8. In OpenVoltam > _internal, copy the 'external' folder. Paste it into the 'OpenVoltam' folder
+8. In the resulting `dist > OpenVoltam > _internal`, copy the 'external' folder. Paste it into the 'OpenVoltam' folder
 9. Run OpenVoltam.exe and test
 
 #### Create installer
